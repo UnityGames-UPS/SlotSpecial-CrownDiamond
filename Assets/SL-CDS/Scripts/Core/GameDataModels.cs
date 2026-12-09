@@ -68,10 +68,11 @@ public class ServerGameData
 [Serializable]
 public class ServerFeatures
 {
-  public Scatter scatter;
+  public Mystery mystery;
   public FreeGames freeGames;
-  public TreasureHunt treasureHunt;
-  public WildSubstitution wildSubstitution;
+  public DoubleReward doubleReward;
+  public ReplicaReels replicaReels;
+  public HoldAndRespin holdAndRespin;
 
 
   /// <summary>Minimum symbols on adjacent reels from the leftmost reel for a line to pay.</summary>
@@ -468,6 +469,8 @@ public class GameConfig
 {
   public InitData initData;
   public Root rootData;
+  public string gameId;
+  public string gameName;
   public int reelCount = 5;
   public int rowCount = 3;
 
@@ -475,8 +478,13 @@ public class GameConfig
   public int wildSymbolId = -1;
   public int scatterSymbolId = -1;
   public int bonusSymbolId = -1; // For Treasure Hunt Bonus
+  public int mysterySymbolId = -1;
 
-  public int paylineCount = 20;
+  public int ways = 10;
+  public bool isSpecial;
+  public bool platformJackpot;
+  public List<int> linesCount;
+  public int paylineCount = 10;
   public List<List<int>> paylines;
   public List<double> availableBets;
   public List<SymbolInfo> symbols;
@@ -485,10 +493,10 @@ public class GameConfig
   public int minMatchCount = 3;
 
   public int betMultiplier = 1;      // CNY is cash-bet based, multiplier default is 1
-  public double creditDivisor = 20;  // Credit divisor sent in initData
+  public double creditDivisor = 10;  // Credit divisor sent in initData
   public int maxWinMultiplier = 10000;
   public int minWinMultiplier = 10;
-  public int initialFreeSpins = 10;
+  public int initialFreeSpins = 7;
   public ExtraSpinsData extraSpinsData; // Keep to avoid compilation error in UI
 
   /// <summary>
@@ -497,6 +505,13 @@ public class GameConfig
   /// to be built.
   /// </summary>
   public ServerFeatures features;
+  public LockConfig lockConfig;
+  public WaysConfig waysConfig;
+  public WildConfig wildConfig;
+  public BonusConfig bonusConfig;
+  public MysteryConfig mysteryConfig;
+  public PaylineConfig paylineConfig;
+  public ReplicaReelsConfig replicaReelsConfig;
 }
 
 [Serializable]
@@ -504,6 +519,7 @@ public class SymbolInfo
 {
   public int id;
   public string name;
+  public string group;
 
   /// <summary>
   /// Server-authored blurb. Only the non-paying symbols (Wild, Mystery, the coins) ship
@@ -524,6 +540,7 @@ public class SymbolInfo
   public bool isScatter;
   public int wildMultiplier = 1;
   public int minMatch;
+  public ReelsInstance reelsInstance;
 }
 
 #endregion
@@ -663,7 +680,7 @@ public static class InitDataConverter
   {
     int lineCount = (serverData.gameData?.lines != null && serverData.gameData.lines.Count > 0)
         ? serverData.gameData.lines.Count
-        : (serverData.gameData != null && serverData.gameData.totalLines > 0 ? serverData.gameData.totalLines : 20);
+        : (serverData.gameData != null && serverData.gameData.totalLines > 0 ? serverData.gameData.totalLines : 10);
 
     var config = new GameConfig
     {
@@ -678,19 +695,20 @@ public static class InitDataConverter
       initData = serverData
     };
 
-    if (serverData.features?.wildSubstitution?.wildSymbolIds?.Count > 0)
+    if (serverData.features?.freeGames != null)
     {
-      config.wildSymbolId = serverData.features.wildSubstitution.wildSymbolIds[0];
+      config.bonusSymbolId = serverData.features.freeGames.symbolId;
+      if (serverData.features.freeGames.freeGamesAwards != null && serverData.features.freeGames.freeGamesAwards._3 > 0)
+        config.initialFreeSpins = serverData.features.freeGames.freeGamesAwards._3;
     }
 
-    if (serverData.features?.scatter != null && serverData.features.scatter.scatterSymbolId > 0)
+    if (serverData.features?.mystery != null)
     {
-      config.scatterSymbolId = serverData.features.scatter.scatterSymbolId;
+      config.mysterySymbolId = serverData.features.mystery.symbolId;
     }
-
-    if (serverData.features?.treasureHunt != null && serverData.features.treasureHunt.bonusSymbolId > 0)
+    else if (serverData.features?.holdAndRespin != null)
     {
-      config.bonusSymbolId = serverData.features.treasureHunt.bonusSymbolId;
+      config.mysterySymbolId = serverData.features.holdAndRespin.triggerSymbolId;
     }
 
     if (serverData.uiData?.paylines?.symbols != null)
@@ -699,13 +717,8 @@ public static class InitDataConverter
       {
         string nameLower = (serverSymbol.name ?? "").ToLower();
 
-        bool isWild = (serverData.features?.wildSubstitution?.wildSymbolIds != null &&
-                       serverData.features.wildSubstitution.wildSymbolIds.Contains(serverSymbol.id))
-                      || nameLower.Contains("wild");
-
-        bool isScatter = (serverData.features?.scatter != null &&
-                          serverData.features.scatter.scatterSymbolId == serverSymbol.id)
-                         || nameLower.Contains("scatter");
+        bool isWild = nameLower.Contains("wild");
+        bool isScatter = nameLower.Contains("scatter");
 
         if (isWild && config.wildSymbolId == -1) config.wildSymbolId = serverSymbol.id;
         if (isScatter && config.scatterSymbolId == -1) config.scatterSymbolId = serverSymbol.id;
@@ -773,86 +786,147 @@ public static class InitDataConverter
       config.features = new ServerFeatures();
     }
 
-    if (config.features.treasureHunt == null)
-    {
-      config.features.treasureHunt = new TreasureHunt
-      {
-        enabled = true,
-        bonusSymbolId = 2,
-        minTriggerCount = 3,
-        requiredReels = new List<int> { 1, 2, 3 },
-        disabledDuringFreeGames = true,
-        mapTiles = new List<string> { "start", "coin", "coin", "dice", "coin", "end" },
-        coinPrizes = new List<int> { 10, 20, 50 },
-        wheel = new Wheel
-        {
-          coinPrizes = new List<int> { 10, 20, 50, 100 },
-          diceThrows = new List<int> { 1, 2, 3, 4, 5, 6 }
-        }
-      };
-    }
-
-    if (config.bonusSymbolId <= 0)
-    {
-      config.bonusSymbolId = config.features.treasureHunt.bonusSymbolId > 0 ? config.features.treasureHunt.bonusSymbolId : 2;
-    }
-
     return config;
   }
   internal static GameConfig ConvertToGameConfig(Root root)
   {
+      if (root == null) return new GameConfig();
+
+      int lineCount = (root.paylineConfig?.patterns != null && root.paylineConfig.patterns.Count > 0)
+          ? root.paylineConfig.patterns.Count
+          : (root.paylineConfig != null && root.paylineConfig.linesCount > 0
+              ? root.paylineConfig.linesCount
+              : (root.linesCount != null && root.linesCount.Count > 0
+                  ? root.linesCount[0]
+                  : (root.ways > 0 ? root.ways : 10)));
+
       var config = new GameConfig
       {
-          reelCount = (root.gameData?.lines != null && root.gameData.lines.Count > 0) ? root.gameData.lines[0].Count : 5,
-          rowCount = 3,
-          paylineCount = (root.gameData?.lines != null && root.gameData.lines.Count > 0) 
-              ? root.gameData.lines.Count 
-              : (root.gameData != null && root.gameData.totalLines > 0 ? root.gameData.totalLines : 20),
-          paylines = root.gameData?.lines,
-          availableBets = root.gameData?.bets,
-          creditDivisor = (root.gameData?.lines != null && root.gameData.lines.Count > 0) 
-              ? root.gameData.lines.Count 
-              : (root.gameData != null && root.gameData.totalLines > 0 ? root.gameData.totalLines : 20),
+          gameId = root.id,
+          gameName = root.name,
+          ways = root.ways,
+          isSpecial = root.isSpecial,
+          platformJackpot = root.platformJackpot,
+          linesCount = root.linesCount,
+          reelCount = (root.paylineConfig != null && root.paylineConfig.reelCount > 0)
+              ? root.paylineConfig.reelCount
+              : (root.matrix != null && root.matrix.x > 0
+                  ? root.matrix.x
+                  : (root.waysConfig != null && root.waysConfig.reelCount > 0 ? root.waysConfig.reelCount : 5)),
+          rowCount = (root.paylineConfig != null && root.paylineConfig.rows > 0)
+              ? root.paylineConfig.rows
+              : (root.matrix != null && root.matrix.y > 0
+                  ? root.matrix.y
+                  : (root.waysConfig != null && root.waysConfig.rows > 0 ? root.waysConfig.rows : 3)),
+          symbolCount = root.symbols != null ? root.symbols.Count : 0,
+          paylineCount = lineCount,
+          paylines = root.paylineConfig?.patterns,
+          availableBets = root.bets,
+          creditDivisor = root.creditDivisor > 0 ? root.creditDivisor : lineCount,
+          minMatchCount = (root.waysConfig != null && root.waysConfig.minimumReels > 0) ? root.waysConfig.minimumReels : 3,
           symbols = new List<SymbolInfo>(),
+          lockConfig = root.lockConfig,
+          waysConfig = root.waysConfig,
+          wildConfig = root.wildConfig,
+          bonusConfig = root.bonusConfig,
+          mysteryConfig = root.mysteryConfig,
+          paylineConfig = root.paylineConfig,
+          replicaReelsConfig = root.replicaReelsConfig,
           rootData = root
       };
 
-      if (root.uiData?.paylines?.symbols != null)
+      if (root.wildConfig != null && root.wildConfig.enabled && root.wildConfig.symbolId != null &&
+          int.TryParse(root.wildConfig.symbolId.ToString(), out int parsedWildId))
       {
-          foreach (var sym in root.uiData.paylines.symbols)
+          config.wildSymbolId = parsedWildId;
+      }
+
+      if (root.features?.freeGames != null)
+      {
+          config.bonusSymbolId = root.features.freeGames.symbolId;
+          if (root.features.freeGames.freeGamesAwards != null && root.features.freeGames.freeGamesAwards._3 > 0)
+              config.initialFreeSpins = root.features.freeGames.freeGamesAwards._3;
+      }
+      else if (root.bonusConfig != null && root.bonusConfig.enabled)
+      {
+          config.bonusSymbolId = root.bonusConfig.symbolId;
+          if (root.bonusConfig.awards != null && root.bonusConfig.awards._3 > 0)
+              config.initialFreeSpins = root.bonusConfig.awards._3;
+      }
+
+      if (root.features?.mystery != null)
+          config.mysterySymbolId = root.features.mystery.symbolId;
+      else if (root.mysteryConfig != null && root.mysteryConfig.enabled)
+          config.mysterySymbolId = root.mysteryConfig.symbolId;
+      else if (root.features?.holdAndRespin != null)
+          config.mysterySymbolId = root.features.holdAndRespin.triggerSymbolId;
+
+      if (root.features != null)
+      {
+          config.features = new ServerFeatures
           {
+              mystery = root.features.mystery,
+              freeGames = root.features.freeGames,
+              doubleReward = root.features.doubleReward,
+              replicaReels = root.features.replicaReels,
+              holdAndRespin = root.features.holdAndRespin,
+              minMatchCount = config.minMatchCount
+          };
+      }
+      else
+      {
+          config.features = new ServerFeatures();
+      }
+
+      if (root.symbols != null)
+      {
+          foreach (var sym in root.symbols)
+          {
+              string nameLower = (sym.name ?? "").ToLower();
+              bool isWild = (config.wildSymbolId >= 0 && sym.id == config.wildSymbolId) || nameLower.Contains("wild");
+              bool isScatter = nameLower.Contains("scatter");
+              if (isWild && config.wildSymbolId == -1) config.wildSymbolId = sym.id;
+              if (isScatter && config.scatterSymbolId == -1) config.scatterSymbolId = sym.id;
+
               var symInfo = new SymbolInfo
               {
                   id = sym.id,
                   name = sym.name,
-                  description = sym.description,
+                  group = sym.group,
                   multipliers = new List<double>(),
                   matchCounts = new List<int>(),
-                  isWild = sym.name != null && sym.name.ToLower().Contains("wild")
+                  isWild = isWild,
+                  isScatter = isScatter,
+                  minMatch = sym.minMatch,
+                  reelsInstance = sym.reelsInstance
               };
-              var defaultPayout = GetTreasureCatsDefaultPayout(sym.id);
-              if (defaultPayout != null)
+              if (sym.payout != null && sym.payout.Exists(p => p > 0))
               {
-                  foreach (var entry in defaultPayout)
+                  int baseMatch = sym.minMatch > 0 ? sym.minMatch : 3;
+                  for (int i = sym.payout.Count - 1; i >= 0; i--)
                   {
-                      symInfo.matchCounts.Add(entry.Key);
-                      symInfo.multipliers.Add(entry.Value);
+                      if (sym.payout[i] <= 0) continue;
+                      symInfo.matchCounts.Add(baseMatch + i);
+                      symInfo.multipliers.Add(sym.payout[i]);
                   }
-                  if (symInfo.matchCounts.Count > 0)
-                      symInfo.minMatch = symInfo.matchCounts[symInfo.matchCounts.Count - 1];
+              }
+              else if (sym.payout == null || sym.payout.Count == 0)
+              {
+                  var defaultPayout = GetTreasureCatsDefaultPayout(sym.id);
+                  if (defaultPayout != null)
+                  {
+                      foreach (var entry in defaultPayout)
+                      {
+                          symInfo.matchCounts.Add(entry.Key);
+                          symInfo.multipliers.Add(entry.Value);
+                      }
+                      if (symInfo.matchCounts.Count > 0)
+                          symInfo.minMatch = symInfo.matchCounts[symInfo.matchCounts.Count - 1];
+                  }
               }
               config.symbols.Add(symInfo);
           }
       }
-
-      if (root.features?.wildSubstitution?.wildSymbolIds?.Count > 0)
-          config.wildSymbolId = root.features.wildSubstitution.wildSymbolIds[0];
-
-      if (root.features?.scatter != null)
-          config.scatterSymbolId = root.features.scatter.scatterSymbolId;
-
-      if (root.features?.treasureHunt != null && root.features.treasureHunt.bonusSymbolId > 0)
-          config.bonusSymbolId = root.features.treasureHunt.bonusSymbolId;
 
       return config;
   }
@@ -861,67 +935,58 @@ public static class InitDataConverter
   {
     switch (symbolId)
     {
-      case 10: // Necklace
-        return new List<KeyValuePair<int, double>>
-        {
-          new KeyValuePair<int, double>(5, 500),
-          new KeyValuePair<int, double>(4, 250),
-          new KeyValuePair<int, double>(3, 50),
-          new KeyValuePair<int, double>(2, 5)
-        };
-      case 11: // Gem Ring
-        return new List<KeyValuePair<int, double>>
-        {
-          new KeyValuePair<int, double>(5, 400),
-          new KeyValuePair<int, double>(4, 200),
-          new KeyValuePair<int, double>(3, 40),
-          new KeyValuePair<int, double>(2, 4)
-        };
-      case 8: // Crown
-        return new List<KeyValuePair<int, double>>
-        {
-          new KeyValuePair<int, double>(5, 300),
-          new KeyValuePair<int, double>(4, 150),
-          new KeyValuePair<int, double>(3, 30),
-          new KeyValuePair<int, double>(2, 3)
-        };
-      case 9: // Pocket Watch
+      case 0: // Diamond
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 200),
           new KeyValuePair<int, double>(4, 100),
-          new KeyValuePair<int, double>(3, 20),
-          new KeyValuePair<int, double>(2, 2)
+          new KeyValuePair<int, double>(3, 50)
         };
-      case 7: // Cat Portrait / Painting
+      case 1: // Crystal 7
         return new List<KeyValuePair<int, double>>
         {
-          new KeyValuePair<int, double>(5, 100),
-          new KeyValuePair<int, double>(4, 50),
+          new KeyValuePair<int, double>(5, 50),
+          new KeyValuePair<int, double>(4, 25),
           new KeyValuePair<int, double>(3, 10)
         };
-      case 3: // red cat
-      case 4: // Purple Cat
-      case 5: // Blue Cat
-      case 6: // Green Cat
+      case 2: // Red 7
+        return new List<KeyValuePair<int, double>>
+        {
+          new KeyValuePair<int, double>(5, 40),
+          new KeyValuePair<int, double>(4, 20),
+          new KeyValuePair<int, double>(3, 10)
+        };
+      case 3: // Green 7
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 30),
           new KeyValuePair<int, double>(4, 15),
-          new KeyValuePair<int, double>(3, 8)
+          new KeyValuePair<int, double>(3, 10)
+        };
+      case 4: // 3-BAR
+        return new List<KeyValuePair<int, double>>
+        {
+          new KeyValuePair<int, double>(5, 25),
+          new KeyValuePair<int, double>(4, 12),
+          new KeyValuePair<int, double>(3, 5)
+        };
+      case 5: // 2-BAR
+        return new List<KeyValuePair<int, double>>
+        {
+          new KeyValuePair<int, double>(5, 20),
+          new KeyValuePair<int, double>(4, 10),
+          new KeyValuePair<int, double>(3, 5)
+        };
+      case 6: // 1-BAR
+        return new List<KeyValuePair<int, double>>
+        {
+          new KeyValuePair<int, double>(5, 15),
+          new KeyValuePair<int, double>(4, 8),
+          new KeyValuePair<int, double>(3, 5)
         };
       default:
         return null;
     }
-  }
-
-  internal static PlayerData ConvertToPlayerData(Player player)
-  {
-      return new PlayerData
-      {
-          balance = ValidOrNull(player?.balance) ?? 0,
-          currentBetIndex = 0
-      };
   }
 
   internal static bool IsValidBalance(double value)

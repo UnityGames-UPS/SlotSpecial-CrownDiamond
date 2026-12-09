@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -123,23 +123,243 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 0000_00000_0
+      name: sprite_crownndiamond_0
       rect:
         serializedVersion: 2
-        x: 60
-        y: 48
-        width: 280
-        height: 301
+        x: 148
+        y: 1608
+        width: 206
+        height: 354
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 64b25c758615153c0800000000000000
-      internalID: -4372624254609052858
+      spriteID: 63d7b7aaba3764846924b27a3a809be5
+      internalID: 1337200504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_1
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 1596
+        width: 155
+        height: 371
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5c02f91366d6734d950d365c75806c0
+      internalID: -1688929828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_3
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 1602
+        width: 213
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7dcbd555632e894c8d79ec486228af0
+      internalID: 346817384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_4
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 1101
+        width: 210
+        height: 358
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b263b2eaff5e4964da04f34e2bdb2d1d
+      internalID: -200907861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_5
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 1099
+        width: 249
+        height: 373
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27facce43972084458e5b2d6aaec54de
+      internalID: -812009430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_6
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 1105
+        width: 234
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8df7cca4e8866144b9fdb16de90efd72
+      internalID: -158941121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_7
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 603
+        width: 234
+        height: 363
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 632eb420bfa4e15469850695e7e2e7dc
+      internalID: 1461968469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_8
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 597
+        width: 203
+        height: 378
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59e14d4be0d9113409acc1e4330dcb50
+      internalID: 300858644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_9
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 594
+        width: 228
+        height: 378
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fef722add980b54db708f9be968809b
+      internalID: 483191526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_10
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 109
+        width: 226
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 590a80a2267f32d48bb64cd5fd6ae2f7
+      internalID: 1668891004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_crownndiamond_11
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 76
+        width: 224
+        height: 348
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1b8ce39b4dfb0a4389deaa0e6fa18ae
+      internalID: -1161210100
       vertices: []
       indices: 
       edges: []
@@ -156,9 +376,22 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      0000_00000_0: -4372624254609052858
+      sprite_crownndiamond_0: 1337200504
+      sprite_crownndiamond_1: -1688929828
+      sprite_crownndiamond_10: 1668891004
+      sprite_crownndiamond_11: -1161210100
+      sprite_crownndiamond_2: 235943440
+      sprite_crownndiamond_3: 346817384
+      sprite_crownndiamond_4: -200907861
+      sprite_crownndiamond_5: -812009430
+      sprite_crownndiamond_6: -158941121
+      sprite_crownndiamond_7: 1461968469
+      sprite_crownndiamond_8: 300858644
+      sprite_crownndiamond_9: 483191526
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

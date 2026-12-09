@@ -315,8 +315,18 @@ public class SocketIOManager : MonoBehaviour
             // var playerData = InitDataConverter.ConvertToPlayerData(rootData.player);
 
             var rootData = JsonConvert.DeserializeObject<InitData>(jsonData);
-            var gameConfig = InitDataConverter.ConvertToGameConfig(rootData);
-            var playerData = InitDataConverter.ConvertToPlayerData(rootData.player);
+            GameConfig gameConfig;
+            if (rootData != null && rootData.gameData == null && rootData.uiData == null)
+            {
+                var rootConfig = JsonConvert.DeserializeObject<Root>(jsonData);
+                gameConfig = InitDataConverter.ConvertToGameConfig(rootConfig);
+                gameConfig.initData = rootData;
+            }
+            else
+            {
+                gameConfig = InitDataConverter.ConvertToGameConfig(rootData);
+            }
+            var playerData = InitDataConverter.ConvertToPlayerData(rootData?.player);
             var initialMatrix = GenerateRandomMatrix(gameConfig.rowCount);
 
             isInitialized = true;

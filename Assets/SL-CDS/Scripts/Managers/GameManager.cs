@@ -127,9 +127,6 @@ public class GameManager : MonoBehaviour
     if (bonusManager == null)
       bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
 
-    if (bonusManager != null && gameConfig?.features?.treasureHunt != null)
-      bonusManager.InitFromConfig(gameConfig.features.treasureHunt);
-
     int fsRemaining = gameConfig?.features?.freeSpinsRemaining ?? 0;
     if (fsRemaining > 0)
     {
@@ -142,7 +139,7 @@ public class GameManager : MonoBehaviour
         uiManager.StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
     }
 
-    bool reconnectTreasureHunt = (gameConfig?.features != null && (gameConfig.features.treasureHuntActive || (gameConfig.features.treasureHunt != null && gameConfig.features.treasureHunt.triggered)))
+    bool reconnectTreasureHunt = (gameConfig?.features != null && gameConfig.features.treasureHuntActive)
         || HasTreasureHunt(gameConfig?.features?.activeFeature);
 
     if (reconnectTreasureHunt)
@@ -1007,11 +1004,8 @@ public class GameManager : MonoBehaviour
   {
     if (pendingTreasureHunt || lastResult == null) return;
 
-    bool disabledInFS = gameConfig?.features?.treasureHunt != null && gameConfig.features.treasureHunt.disabledDuringFreeGames;
-    if (isInFreeSpins && disabledInFS) return;
-
-    int minTriggerCount = (gameConfig?.features?.treasureHunt != null && gameConfig.features.treasureHunt.minTriggerCount > 0)
-        ? gameConfig.features.treasureHunt.minTriggerCount
+    int minTriggerCount = (gameConfig?.features?.freeGames != null && gameConfig.features.freeGames.minTrigger > 0)
+        ? gameConfig.features.freeGames.minTrigger
         : 3;
 
     int bonusCount = CountBonusSymbols(lastResult.resultMatrix);
@@ -1040,11 +1034,8 @@ public class GameManager : MonoBehaviour
   internal bool HasRequiredReelsForBonus(List<List<int>> matrix)
   {
     if (matrix == null) return false;
-    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 2;
-    var requiredReels = (gameConfig?.features?.treasureHunt?.requiredReels != null
-                         && gameConfig.features.treasureHunt.requiredReels.Count > 0)
-        ? gameConfig.features.treasureHunt.requiredReels
-        : new List<int> { 1, 2, 3 };
+    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
+    var requiredReels = new List<int> { 1, 2, 3 };
 
     foreach (int colIndex in requiredReels)
     {
@@ -1062,7 +1053,7 @@ public class GameManager : MonoBehaviour
   internal int CountBonusSymbols(List<List<int>> matrix)
   {
     if (matrix == null) return 0;
-    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 2;
+    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
     int count = 0;
 
     foreach (var col in matrix)
