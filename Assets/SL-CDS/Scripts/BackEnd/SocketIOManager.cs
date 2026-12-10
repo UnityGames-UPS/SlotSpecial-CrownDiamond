@@ -359,13 +359,11 @@ public class SocketIOManager : MonoBehaviour
 
     private void OnResultReceived(string jsonData)
     {
-        bool isBonusId = jsonData.IndexOf("\"bonusResult\"", StringComparison.OrdinalIgnoreCase) >= 0;
-        bool isResultData = jsonData.IndexOf("\"ResultData\"", StringComparison.OrdinalIgnoreCase) >= 0;
+        if (string.IsNullOrWhiteSpace(jsonData)) return;
 
-        if (!isBonusId && !isResultData)
-        {
-            return;
-        }
+        Debug.Log($"[SocketIO] Result received: {jsonData}");
+
+        bool isBonusId = jsonData.IndexOf("\"bonusResult\"", StringComparison.OrdinalIgnoreCase) >= 0;
 
         if (isBonusId || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive))
         {
@@ -373,13 +371,12 @@ public class SocketIOManager : MonoBehaviour
             return;
         }
 
-        Debug.Log($"[SocketIO] Result received: {jsonData}");
-
         try
         {
             var serverResponse = JsonConvert.DeserializeObject<ServerSpinResponse>(jsonData);
 
-            if (!serverResponse.success)
+            if (serverResponse == null || serverResponse.success == false ||
+                (serverResponse.payload == null && serverResponse.matrix == null))
             {
                 Debug.LogError("[SocketIO] Spin failed");
                 return;

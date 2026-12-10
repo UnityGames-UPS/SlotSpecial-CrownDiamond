@@ -186,7 +186,7 @@ public class ServerPlayer
 public class ServerSpinResponse
 {
   public string id = "ResultData";
-  public bool success;
+  public bool? success;
   public List<List<string>> matrix; // Root level matrix sent by server
   public ServerPlayerBalance player;
   public ServerPayload payload;
@@ -479,10 +479,11 @@ public class GameConfig
   public int scatterSymbolId = -1;
   public int bonusSymbolId = -1; // For Treasure Hunt Bonus
   public int mysterySymbolId = -1;
+  public int blankSymbolId = -1;
 
   public int ways = 10;
-  public bool isSpecial;
-  public bool platformJackpot;
+  public bool isSpecial = true;
+  public bool platformJackpot = true;
   public List<int> linesCount;
   public int paylineCount = 10;
   public List<List<int>> paylines;
@@ -493,7 +494,7 @@ public class GameConfig
   public int minMatchCount = 3;
 
   public int betMultiplier = 1;      // CNY is cash-bet based, multiplier default is 1
-  public double creditDivisor = 10;  // Credit divisor sent in initData
+  public double creditDivisor = 25;  // Credit divisor sent in initData
   public int maxWinMultiplier = 10000;
   public int minWinMultiplier = 10;
   public int initialFreeSpins = 7;
@@ -538,6 +539,7 @@ public class SymbolInfo
 
   public bool isWild;
   public bool isScatter;
+  public bool isBlank;
   public int wildMultiplier = 1;
   public int minMatch;
   public ReelsInstance reelsInstance;
@@ -822,7 +824,7 @@ public static class InitDataConverter
           paylineCount = lineCount,
           paylines = root.paylineConfig?.patterns,
           availableBets = root.bets,
-          creditDivisor = root.creditDivisor > 0 ? root.creditDivisor : lineCount,
+          creditDivisor = root.creditDivisor > 0 ? root.creditDivisor : 25,
           minMatchCount = (root.waysConfig != null && root.waysConfig.minimumReels > 0) ? root.waysConfig.minimumReels : 3,
           symbols = new List<SymbolInfo>(),
           lockConfig = root.lockConfig,
@@ -883,10 +885,13 @@ public static class InitDataConverter
           foreach (var sym in root.symbols)
           {
               string nameLower = (sym.name ?? "").ToLower();
+              string groupLower = (sym.group ?? "").ToLower();
               bool isWild = (config.wildSymbolId >= 0 && sym.id == config.wildSymbolId) || nameLower.Contains("wild");
               bool isScatter = nameLower.Contains("scatter");
+              bool isBlank = groupLower.Contains("blank") || nameLower.Contains("blank");
               if (isWild && config.wildSymbolId == -1) config.wildSymbolId = sym.id;
               if (isScatter && config.scatterSymbolId == -1) config.scatterSymbolId = sym.id;
+              if (isBlank && config.blankSymbolId == -1) config.blankSymbolId = sym.id;
 
               var symInfo = new SymbolInfo
               {
@@ -897,6 +902,7 @@ public static class InitDataConverter
                   matchCounts = new List<int>(),
                   isWild = isWild,
                   isScatter = isScatter,
+                  isBlank = isBlank,
                   minMatch = sym.minMatch,
                   reelsInstance = sym.reelsInstance
               };
@@ -942,49 +948,49 @@ public static class InitDataConverter
           new KeyValuePair<int, double>(4, 100),
           new KeyValuePair<int, double>(3, 50)
         };
-      case 1: // Crystal 7
+      case 1: // Blue7
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 50),
           new KeyValuePair<int, double>(4, 25),
           new KeyValuePair<int, double>(3, 10)
         };
-      case 2: // Red 7
+      case 2: // Red7
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 40),
           new KeyValuePair<int, double>(4, 20),
           new KeyValuePair<int, double>(3, 10)
         };
-      case 3: // Green 7
+      case 3: // Green7
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 30),
           new KeyValuePair<int, double>(4, 15),
           new KeyValuePair<int, double>(3, 10)
         };
-      case 4: // 3-BAR
+      case 4: // TripleBAR
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 25),
           new KeyValuePair<int, double>(4, 12),
           new KeyValuePair<int, double>(3, 5)
         };
-      case 5: // 2-BAR
+      case 5: // DoubleBAR
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 20),
           new KeyValuePair<int, double>(4, 10),
           new KeyValuePair<int, double>(3, 5)
         };
-      case 6: // 1-BAR
+      case 6: // SingleBAR
         return new List<KeyValuePair<int, double>>
         {
           new KeyValuePair<int, double>(5, 15),
           new KeyValuePair<int, double>(4, 8),
           new KeyValuePair<int, double>(3, 5)
         };
-      default:
+      default: // 7 (Bonus), 8 (Mystery), 9 (purpleBlank)
         return null;
     }
   }
