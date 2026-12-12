@@ -160,6 +160,10 @@ public class UIManager : MonoBehaviour
     [Tooltip("Total spins awarded this round. Sprite-sheet text, as above.")]
     [SerializeField] private TMP_Text totalFSText;
 
+    [Header("Hold & Re-Spin Display")]
+    [SerializeField] private GameObject spinRemaining;
+    [SerializeField] private TMP_Text spinRemainingText;
+
     [Header("Treasure Hunt Win Popup")]
     [SerializeField] private GameObject youWinTreasureHuntPopup;
     [SerializeField] private SkeletonGraphic youWinTreasureHuntSpine;
@@ -242,6 +246,8 @@ public class UIManager : MonoBehaviour
     // OnWinPopupOpened / OnWinPopupClosed, and GameManager's round loop parks on it.
     private bool isSpecialWinActive = false;
     internal bool IsSpecialWinActive => isSpecialWinActive;
+    private int currentHoldRespinsRemaining = 0;
+    private bool isHoldRespinDisplayShown = false;
 
     private void Awake()
     {
@@ -303,6 +309,7 @@ public class UIManager : MonoBehaviour
         if (gameRulesPanel) gameRulesPanel.SetActive(false);
         if (guidePanel) guidePanel.SetActive(false);
         HideFreeSpinDisplay();
+        SetHoldRespinDisplay(false, animate: false);
         UpdatePingDisplay("-- ms");
     }
 
@@ -545,6 +552,7 @@ public class UIManager : MonoBehaviour
         totalFreeSpinsAwarded = 0;
         isSpecialWinActive = false;
         HideFreeSpinDisplay();
+        SetHoldRespinDisplay(false, animate: false);
         SetButtonActive(autoSpinStopButton, autoSpinStopButtonPortrait, false);
         isFreeSpinBackground = false;
         ApplyBackgroundVisibility();
@@ -576,11 +584,18 @@ public class UIManager : MonoBehaviour
             // The counter ticks HERE, as this spin's reels start, rather than when its result
             // lands — so the player sees "2 of 10" for the whole of spin 2 instead of the
             // number changing under them partway through it.
-            if (gameManager.currentRound != null)
+            if (gameManager.currentRound != null && !gameManager.isInHoldAndRespin)
             {
                 UpdateFreeSpinCount(gameManager.currentRound.spinsUsed + 1, gameManager.currentRound.totalSpins);
                 UpdateWinDisplay(gameManager.currentRound.accumulatedWin);
             }
+        }
+        else if (gameManager.isInHoldAndRespin)
+        {
+            SetSpinStopButtonStates(isSpinningState: false, isInteractable: gameManager.isAutoPlaying);
+            SetBetControlsEnabled(false);
+            SetButtonInteractable(settingsOpenButton, settingsOpenButtonPortrait, true);
+            UpdateWinDisplay(0);
         }
         else
         {
@@ -589,6 +604,9 @@ public class UIManager : MonoBehaviour
             SetButtonInteractable(settingsOpenButton, settingsOpenButtonPortrait, true);
             UpdateWinDisplay(0);
         }
+
+        if (gameManager.isInHoldAndRespin)
+            SetHoldRespinDisplay(true, Mathf.Max(0, currentHoldRespinsRemaining - 1));
 
         UpdateBalanceDisplay();
 
@@ -636,7 +654,7 @@ public class UIManager : MonoBehaviour
     internal void OnSpinCompleted(SpinResult result = null)
     {
         if (result != null) UpdateWinDisplay(DisplayWinFor(result));
-        if (result != null && gameManager != null && gameManager.isInFreeSpins && result.serverSpinsRemaining >= 0)
+        if (result != null && gameManager != null && gameManager.isInFreeSpins && !gameManager.isInHoldAndRespin && result.serverSpinsRemaining >= 0)
         {
             UpdateFreeSpinCountFromRemaining(result.serverSpinsRemaining);
         }
@@ -646,7 +664,7 @@ public class UIManager : MonoBehaviour
         {
             SetSpinStopButtonStates(isSpinningState: true, isInteractable: true);
         }
-        else if (gameManager.isInFreeSpins)
+        else if (gameManager.isInFreeSpins || gameManager.isInHoldAndRespin)
         {
             // The reels have LANDED. Stop is live only while they are turning (see
             // OnSpinStarted) — leaving it interactable here would be a button that looks
@@ -708,7 +726,7 @@ public class UIManager : MonoBehaviour
         {
             SetSpinStopButtonStates(isSpinningState: true, isInteractable: true);
         }
-        else if (gameManager.isInFreeSpins)
+        else if (gameManager.isInFreeSpins || gameManager.isInHoldAndRespin)
         {
             // Presentation over, reels already down — same reasoning as OnSpinCompleted.
             SetSpinStopButtonStates(isSpinningState: false, isInteractable: false);
@@ -921,7 +939,7 @@ public class UIManager : MonoBehaviour
 
         bool isRoundActive = gameManager.IsSpinning() || gameManager.lastResult != null;
 
-        if (!isRoundActive && !gameManager.isInFreeSpins)
+        if (!isRoundActive && !gameManager.isInFreeSpins && !gameManager.isInHoldAndRespin)
         {
             SetSpinStopButtonStates(isSpinningState: false, isInteractable: true);
             SetBetControlsEnabled(true);
@@ -933,6 +951,10 @@ public class UIManager : MonoBehaviour
             SetButtonActive(stopButton, stopButtonPortrait, false);
             SetButtonActive(autoSpinStopButton, autoSpinStopButtonPortrait, true);
             SetButtonInteractable(autoSpinStopButton, autoSpinStopButtonPortrait, false);
+        }
+        else
+        {
+            SetSpinStopButtonStates(isSpinningState: false, isInteractable: false);
         }
     }
 
@@ -1246,6 +1268,48 @@ public class UIManager : MonoBehaviour
     internal void HideFreeSpinDisplay()
     {
         if (freeSpinDisplayRoot) freeSpinDisplayRoot.SetActive(false);
+    }
+
+    internal void SetHoldRespinDisplay(bool show, int respinsRemaining = -1, bool animate = true)
+    {
+        if (respinsRemaining >= 0)
+        {
+            currentHoldRespinsRemaining = respinsRemaining;
+            SpriteNumberFormatter.Apply(spinRemainingText, currentHoldRespinsRemaining, maxDecimals: 0, grouping: false);
+        }
+        if (!spinRemaining) return;
+
+        if (show)
+        {
+            if (isHoldRespinDisplayShown) return;
+            isHoldRespinDisplayShown = true;
+            spinRemaining.transform.DOKill();
+            spinRemaining.transform.localScale = animate ? Vector3.zero : Vector3.one;
+            spinRemaining.SetActive(true);
+            if (animate) spinRemaining.transform.DOScale(Vector3.one, 0.3f).SetEase(Ease.OutBack);
+        }
+        else
+        {
+            isHoldRespinDisplayShown = false;
+            currentHoldRespinsRemaining = 0;
+            spinRemaining.transform.DOKill();
+            if (animate && spinRemaining.activeSelf)
+            {
+                spinRemaining.transform.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).OnComplete(() =>
+                {
+                    if (spinRemaining && !isHoldRespinDisplayShown)
+                    {
+                        spinRemaining.SetActive(false);
+                        spinRemaining.transform.localScale = Vector3.one;
+                    }
+                });
+            }
+            else
+            {
+                spinRemaining.SetActive(false);
+                spinRemaining.transform.localScale = Vector3.one;
+            }
+        }
     }
 
 

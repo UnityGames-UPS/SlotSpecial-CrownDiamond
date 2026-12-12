@@ -88,6 +88,8 @@ public class SlotSymbolView : MonoBehaviour
   // exact slot it came from, including if a spin interrupts the animation mid-way.
   private Transform homeParent;
   private int homeSiblingIndex;
+  private Vector3 homeLocalPosition;
+  private bool hasHomeLocalPosition;
 
   private void Reset()
   {
@@ -159,6 +161,11 @@ public class SlotSymbolView : MonoBehaviour
   internal void MoveToAnimationLayer(Transform layer)
   {
     if (layer == null || transform.parent == layer) return;
+    if (transform.parent == homeParent)
+    {
+      homeLocalPosition = transform.localPosition;
+      hasHomeLocalPosition = true;
+    }
     transform.SetParent(layer, worldPositionStays: true);
   }
 
@@ -172,6 +179,7 @@ public class SlotSymbolView : MonoBehaviour
     if (transform.parent == homeParent && transform.GetSiblingIndex() == homeSiblingIndex) return;
 
     transform.SetParent(homeParent, worldPositionStays: true);
+    if (hasHomeLocalPosition) transform.localPosition = homeLocalPosition;
     transform.SetSiblingIndex(homeSiblingIndex);
   }
 
@@ -469,10 +477,10 @@ public class SlotSymbolView : MonoBehaviour
   }
 
   /// <summary>Hard reset with no tweens — used when a new spin starts.</summary>
-  internal void ResetVisualState()
+  internal void ResetVisualState(bool returnHome = true)
   {
     StopWinAnimation(0f);
-    ReturnHome();
+    if (returnHome) ReturnHome();
     transform.DOKill();
     transform.localScale = Vector3.one;
     HideWinText(0f);

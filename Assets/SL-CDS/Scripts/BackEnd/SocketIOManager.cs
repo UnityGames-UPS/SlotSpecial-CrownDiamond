@@ -382,7 +382,8 @@ public class SocketIOManager : MonoBehaviour
                 return;
             }
 
-            double fallbackPay = gameManager.isInFreeSpins ? 0 : gameManager.GetTotalPay();
+            bool noBetSpin = gameManager.isInFreeSpins || gameManager.isInHoldAndRespin;
+            double fallbackPay = noBetSpin ? 0 : gameManager.GetTotalPay();
             double winHint = serverResponse.payload != null ? serverResponse.payload.winAmount : 0;
             double currentBalance = gameManager.GetSpinFallbackBaseBalance(fallbackPay, winHint);
             double betAmount = gameManager.currentBetAmount;
@@ -393,7 +394,7 @@ public class SocketIOManager : MonoBehaviour
                 currentBalance,
                 betAmount,
                 gameConfig,
-                gameManager.isInFreeSpins
+                noBetSpin
             );
 
             result.playerData.currentBetIndex = gameManager.currentBetIndex;

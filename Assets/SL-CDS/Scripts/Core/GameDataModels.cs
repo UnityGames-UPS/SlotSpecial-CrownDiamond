@@ -169,6 +169,7 @@ public class ServerSymbolInfo
   /// Symbols with no payout at all (Wild, Mystery, the coins) send no key.
   /// </summary>
   public Dictionary<string, double> payout;
+  public List<double> multiplier;
 }
 
 
@@ -332,6 +333,11 @@ public class ServerPayload
   public bool treasureHuntActive;
   public bool bonusTriggered;
   public bool isBonusTriggered;
+
+  public bool isHoldAndSpin;
+  public int respinsRemaining;
+  public bool doubleRewardTriggered;
+  public List<BonusPosition> allLockedPositions;
 }
 
 [Serializable]
@@ -599,6 +605,9 @@ public class SpinResult
   public bool isRoundOver;
   public bool hasServerTotalRoundWin;
 
+  public List<BonusPosition> holdLocks;
+  public int respinsRemaining;
+  public bool doubleRewardTriggered;
 }
 
 [Serializable]
@@ -715,15 +724,19 @@ public static class InitDataConverter
 
     if (serverData.uiData?.paylines?.symbols != null)
     {
+      int baseMatch = (serverData.features != null && serverData.features.minMatchCount > 0)
+          ? serverData.features.minMatchCount : 3;
       foreach (var serverSymbol in serverData.uiData.paylines.symbols)
       {
         string nameLower = (serverSymbol.name ?? "").ToLower();
 
         bool isWild = nameLower.Contains("wild");
         bool isScatter = nameLower.Contains("scatter");
+        bool isBlank = nameLower.Contains("blank");
 
         if (isWild && config.wildSymbolId == -1) config.wildSymbolId = serverSymbol.id;
         if (isScatter && config.scatterSymbolId == -1) config.scatterSymbolId = serverSymbol.id;
+        if (isBlank && config.blankSymbolId == -1) config.blankSymbolId = serverSymbol.id;
 
         var symbolInfo = new SymbolInfo
         {
@@ -733,7 +746,9 @@ public static class InitDataConverter
           multipliers = new List<double>(),
           matchCounts = new List<int>(),
           isWild = isWild,
-          isScatter = isScatter
+          isScatter = isScatter,
+          isBlank = isBlank,
+          minMatch = baseMatch
         };
 
         // payout arrives keyed by match count — { "3": 20, "4": 125, "5": 200 }
@@ -756,6 +771,17 @@ public static class InitDataConverter
           }
 
           if (entries.Count > 0) symbolInfo.minMatch = entries[entries.Count - 1].Key;
+        }
+        else if (serverSymbol.multiplier != null && serverSymbol.multiplier.Count > 0)
+        {
+          for (int i = serverSymbol.multiplier.Count - 1; i >= 0; i--)
+          {
+            if (serverSymbol.multiplier[i] <= 0) continue;
+            symbolInfo.matchCounts.Add(baseMatch + i);
+            symbolInfo.multipliers.Add(serverSymbol.multiplier[i]);
+          }
+          if (symbolInfo.matchCounts.Count > 0)
+            symbolInfo.minMatch = symbolInfo.matchCounts[symbolInfo.matchCounts.Count - 1];
         }
         else
         {
@@ -1056,6 +1082,51 @@ public static class InitDataConverter
     double newBalance = ValidOrNull(serverResponse.player?.balance)
         ?? CalculateNewBalance(currentBalance, isFreeSpin ? 0 : totalPay, winAmountVal);
 
+    var holdCfg = gameConfig?.features?.holdAndRespin;
+    var lockCfg = gameConfig?.lockConfig;
+    var doubleCfg = gameConfig?.features?.doubleReward;
+
+    bool holdEnabled = (holdCfg != null && holdCfg.enabled) || (lockCfg != null && lockCfg.enabled);
+    if (holdCfg != null && !holdCfg.enabled) holdEnabled = false;
+    if (lockCfg != null && !lockCfg.enabled) holdEnabled = false;
+
+    bool doubleRewardEnabled = doubleCfg != null && doubleCfg.enabled;
+    bool doubleRewardActive = doubleRewardEnabled && payload != null && payload.doubleRewardTriggered;
+    bool doubleBlocksHold = doubleRewardEnabled
+        && (doubleCfg.holdAndRespinDisabled || (holdCfg != null && holdCfg.doubleRewardBlocksFeature));
+    bool blockedByDoubleReward = doubleBlocksHold && doubleRewardActive;
+
+    bool stopOnFull = holdCfg?.endConditions != null
+        ? holdCfg.endConditions.Contains("SCREEN_FULL_OF_LOCKS")
+        : (lockCfg == null || lockCfg.stopWhenScreenFull);
+    bool stopOnNoNewLock = holdCfg?.endConditions != null
+        ? holdCfg.endConditions.Contains("NO_NEW_LOCK")
+        : (lockCfg == null || lockCfg.stopWhenNoNewLock);
+
+    int reelCount = gameConfig != null && gameConfig.reelCount > 0 ? gameConfig.reelCount : 5;
+    int rowCount = gameConfig != null && gameConfig.rowCount > 0 ? gameConfig.rowCount : 3;
+    int totalCells = reelCount * rowCount;
+    bool screenFull = stopOnFull && payload?.allLockedPositions != null && payload.allLockedPositions.Count >= totalCells;
+    bool noRespinsLeft = stopOnNoNewLock && payload != null && payload.respinsRemaining <= 0;
+
+    List<BonusPosition> resolvedHoldLocks = null;
+    if (holdEnabled && payload != null && payload.isHoldAndSpin && !blockedByDoubleReward && !screenFull && !noRespinsLeft)
+    {
+      if (payload.allLockedPositions != null && payload.allLockedPositions.Count > 0)
+      {
+        resolvedHoldLocks = payload.allLockedPositions;
+      }
+      else
+      {
+        resolvedHoldLocks = new List<BonusPosition>();
+        int initReel = holdCfg?.initialLockedPositions != null ? holdCfg.initialLockedPositions.reel
+                     : (lockCfg?.initialLock != null ? lockCfg.initialLock.reel : -1);
+        var initRows = holdCfg?.initialLockedPositions?.rows ?? lockCfg?.initialLock?.rows;
+        if (initReel >= 0 && initRows != null)
+          foreach (int r in initRows) resolvedHoldLocks.Add(new BonusPosition { row = r, col = initReel });
+      }
+    }
+
     // int spinsRemaining = payload != null ? payload.freeSpinsRemaining : 0;
     // bool inFeature = payload?.activeFeature != null && payload.activeFeature.Count > 0;
     var scatterObj = payload?.scatter ?? serverResponse.scatter;
@@ -1110,7 +1181,10 @@ public static class InitDataConverter
       serverTotalSpins = scatterObj != null ? scatterObj.spinsAwarded : 0,
       serverTotalRoundWin = resolvedGrandTotalWin,
       isRoundOver = spinsRemaining <= 0,
-      hasServerTotalRoundWin = serverTotalWin.HasValue
+      hasServerTotalRoundWin = serverTotalWin.HasValue,
+      holdLocks = resolvedHoldLocks,
+      respinsRemaining = payload != null ? payload.respinsRemaining : 0,
+      doubleRewardTriggered = doubleRewardActive
     };
 
     return result;

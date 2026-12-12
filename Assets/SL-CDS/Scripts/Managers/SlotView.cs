@@ -125,6 +125,12 @@ public class SlotView : MonoBehaviour
   [Header("Symbol Info Card")]
   [SerializeField] private SymbolInfoCard symbolInfoCard;
 
+  [Header("Hold & Re-Spin")]
+  [SerializeField] private List<LockOverlayColumn> lockOverlays = new List<LockOverlayColumn>();
+  private readonly Dictionary<SlotSymbolView, (int col, int row)> lockedHoldCells = new Dictionary<SlotSymbolView, (int col, int row)>();
+  private readonly HashSet<int> fullyLockedColumns = new HashSet<int>();
+  private readonly HashSet<int> spinningColumns = new HashSet<int>();
+
   // Indexed by column so a tween always maps back to its own reelTransform.
   private Tween[] reelTweens = new Tween[0];
   private readonly List<Tween> winTweens = new List<Tween>();
@@ -145,6 +151,7 @@ public class SlotView : MonoBehaviour
   // starts underneath its own popups, whose StartSpin releases the win hold. Only
   // FadeOutOverlay clears this one.
   private bool featureOverlayHeld;
+  private bool holdOverlayHeld;
 
   // So the "no win popup assigned" error is reported once, not on every winning spin.
   private bool warnedNoWinPopup;
@@ -260,6 +267,7 @@ public class SlotView : MonoBehaviour
     FreezeColumnLayouts();
     EnforceWinLayerOrder();
     DisableAllOverlays();
+    SetLockOverlaysActive(null);
     SetupSymbolButtons();
 
     // Randomise EVERY cell, result cells included — there is no result yet. Deliberately
@@ -323,6 +331,19 @@ public class SlotView : MonoBehaviour
     //   winDarkenOverlay.transform.SetAsLastSibling();
 
     winAnimationLayer.SetAsLastSibling();
+    if (lockOverlays != null)
+    {
+      foreach (var colOverlays in lockOverlays)
+      {
+        if (colOverlays?.overlays == null) continue;
+        foreach (var overlay in colOverlays.overlays)
+        {
+          Transform t = overlay != null ? overlay.transform : null;
+          while (t != null && t.parent != winAnimationLayer.parent) t = t.parent;
+          if (t != null) t.SetAsLastSibling();
+        }
+      }
+    }
   }
 
   private void BuildWinAnimLookup()
@@ -351,7 +372,7 @@ public class SlotView : MonoBehaviour
   {
     winOverlayHeld = false;
     featureOverlayHeld = false;
-    if (winDarkenOverlay != null && winDarkenOverlay.activeSelf)
+    if (!holdOverlayHeld && winDarkenOverlay != null && winDarkenOverlay.activeSelf)
       winDarkenOverlay.SetActive(false);
     HideAllWinLineTexts();
     if (symbolInfoCard) symbolInfoCard.HideCard();
@@ -506,6 +527,7 @@ public class SlotView : MonoBehaviour
           Debug.LogError($"[SlotView] resultCells has no cell at col {col}, row {row} — check the Inspector wiring.");
           continue;
         }
+        if (lockedHoldCells.ContainsKey(cell)) continue;
         int visualSymbolId = (stickyWilds.ContainsKey(cell)) ? RandomNonWildSymbolId() : symbolId;
         ApplySymbol(cell, visualSymbolId);
       }
@@ -542,6 +564,7 @@ public class SlotView : MonoBehaviour
       foreach (var cell in column.cells)
       {
         if (cell == null) continue;
+        if (lockedHoldCells.ContainsKey(cell)) continue;
         ApplySymbol(cell, RandomFillerSymbolId());
       }
     }
@@ -561,6 +584,7 @@ public class SlotView : MonoBehaviour
     for (int i = 0; i < strip.Count; i++)
     {
       if (strip[i] == null) continue;
+      if (lockedHoldCells.ContainsKey(strip[i])) continue;
       ApplySymbol(strip[i], RandomFillerSymbolId());
     }
   }
@@ -593,7 +617,7 @@ public class SlotView : MonoBehaviour
     {
       if (column?.cells == null) continue;
       foreach (var cell in column.cells)
-        if (cell != null) cell.ResetVisualState();
+        if (cell != null) cell.ResetVisualState(returnHome: !lockedHoldCells.ContainsKey(cell));
     }
   }
 
@@ -638,19 +662,24 @@ public class SlotView : MonoBehaviour
     // reel has moved. The intro pass carries the old result off-screen first, and each
     // column shuffles its whole strip at the handover point instead (see StartColumn).
     isSpinning = true;
-    AudioManager.Instance?.StartReelSpin();
 
     int count = reelTransforms != null ? reelTransforms.Length : 0;
     reelTweens = new Tween[count];
+    spinningColumns.Clear();
 
     var intro = new List<Tween>(count);
     for (int col = 0; col < count; col++)
+    {
+      if (fullyLockedColumns.Contains(col)) continue;
+      spinningColumns.Add(col);
       intro.Add(StartColumn(col, col * reelStartStagger));
+    }
 
     if (intro.Count == 0) yield break;
 
+    AudioManager.Instance?.StartReelSpin();
     yield return intro[0].WaitForCompletion();
-    yield return intro[intro.Count - 1].WaitForCompletion();
+    if (intro.Count > 1) yield return intro[intro.Count - 1].WaitForCompletion();
   }
 
   /// <summary>
@@ -722,6 +751,8 @@ public class SlotView : MonoBehaviour
 
     for (int col = 0; col < count; col++)
     {
+      if (!spinningColumns.Contains(col)) continue;
+
       if (!immediate && anticipationActive)
       {
         SetGoldenEffect(col, true);
@@ -747,7 +778,10 @@ public class SlotView : MonoBehaviour
 
       bool scatterAnticipation = landedGoldenCats >= minGoldenCatsForAnticipation;
 
-      bool bonusAnticipation = (col == 1 && landedBonusSymbols >= 1) || (col == 2 && landedBonusSymbols >= 2);
+      var freeGamesCfg = gameManager?.gameConfig?.features?.freeGames;
+      int minBonusTrigger = (freeGamesCfg != null && freeGamesCfg.minTrigger > 0) ? freeGamesCfg.minTrigger : 3;
+      bool bonusAnticipation = freeGamesCfg != null && freeGamesCfg.enabled
+          && landedBonusSymbols >= minBonusTrigger - 1 && col < count - 1;
 
       anticipationActive = !immediate && (scatterAnticipation || bonusAnticipation);
       if (anticipationActive) AudioManager.Instance?.StartAnticipationSpin();
@@ -772,7 +806,11 @@ public class SlotView : MonoBehaviour
     AudioManager.Instance?.StopReelSpin();
 
     // Wait on the last column's settle tween. Guarded because Kill() can null it out.
-    Tween last = reelTweens.Length > 0 ? reelTweens[reelTweens.Length - 1] : null;
+    Tween last = null;
+    for (int col = reelTweens.Length - 1; col >= 0; col--)
+    {
+      if (reelTweens[col] != null) { last = reelTweens[col]; break; }
+    }
     if (last != null && last.IsActive()) yield return last.WaitForCompletion();
 
     KillAllTweens();
@@ -810,9 +848,9 @@ public class SlotView : MonoBehaviour
 
   private bool IsWildSymbol(int symbolId)
   {
-    if (symbolId == 0) return true;
     if (gameManager?.gameConfig != null)
     {
+      if (gameManager.gameConfig.wildConfig != null && !gameManager.gameConfig.wildConfig.enabled) return false;
       if (gameManager.gameConfig.wildSymbolId == symbolId) return true;
       if (gameManager.gameConfig.symbols != null && gameManager.gameConfig.symbols.Exists(s => s != null && s.id == symbolId && s.isWild)) return true;
     }
@@ -878,18 +916,113 @@ public class SlotView : MonoBehaviour
 
   #endregion
 
+  #region Hold & Re-Spin
+
+  private void SetLockOverlaysActive(HashSet<(int col, int row)> activePositions)
+  {
+    if (lockOverlays == null) return;
+    for (int col = 0; col < lockOverlays.Count; col++)
+    {
+      var colOverlays = lockOverlays[col]?.overlays;
+      if (colOverlays == null) continue;
+      for (int row = 0; row < colOverlays.Count; row++)
+      {
+        var overlay = colOverlays[row];
+        if (overlay == null) continue;
+        bool shouldBeActive = activePositions != null && activePositions.Contains((col, row));
+        if (overlay.activeSelf != shouldBeActive) overlay.SetActive(shouldBeActive);
+      }
+    }
+  }
+  internal void SetHoldLocks(List<BonusPosition> locks)
+  {
+    var desired = new Dictionary<(int col, int row), SlotSymbolView>();
+    var activePositions = new HashSet<(int col, int row)>();
+    var rowCountsByCol = new Dictionary<int, HashSet<int>>();
+
+    if (locks != null)
+    {
+      foreach (var pos in locks)
+      {
+        var cell = ResultCell(pos.col, pos.row);   // server (row,col) -> grid (col,row)
+        if (cell == null || !activePositions.Add((pos.col, pos.row))) continue;
+
+        desired[(pos.col, pos.row)] = cell;
+        if (!rowCountsByCol.TryGetValue(pos.col, out var rows))
+        {
+          rows = new HashSet<int>();
+          rowCountsByCol[pos.col] = rows;
+        }
+        rows.Add(pos.row);
+      }
+    }
+
+    var toUnlock = new List<KeyValuePair<SlotSymbolView, (int col, int row)>>();
+    foreach (var kv in lockedHoldCells)
+    {
+      if (!desired.ContainsKey(kv.Value)) toUnlock.Add(kv);
+    }
+    foreach (var kv in toUnlock)
+    {
+      lockedHoldCells.Remove(kv.Key);
+      if (kv.Key == null) continue;
+      kv.Key.ReturnHome();
+      if (gameObject.scene.isLoaded && currentDisplayMatrix != null &&
+          kv.Value.col >= 0 && kv.Value.col < currentDisplayMatrix.Count &&
+          currentDisplayMatrix[kv.Value.col] != null &&
+          kv.Value.row >= 0 && kv.Value.row < currentDisplayMatrix[kv.Value.col].Count)
+      {
+        ApplySymbol(kv.Key, currentDisplayMatrix[kv.Value.col][kv.Value.row]);
+      }
+    }
+
+    SetLockOverlaysActive(activePositions);
+
+    foreach (var kv in desired)
+    {
+      SlotSymbolView cell = kv.Value;
+      if (winAnimationLayer != null && !stickyWilds.ContainsKey(cell))
+      {
+        liftedWinCells.Remove(cell);
+        cell.MoveToAnimationLayer(winAnimationLayer);
+        lockedHoldCells[cell] = kv.Key;
+      }
+      if (currentDisplayMatrix != null &&
+          kv.Key.col >= 0 && kv.Key.col < currentDisplayMatrix.Count &&
+          currentDisplayMatrix[kv.Key.col] != null &&
+          kv.Key.row >= 0 && kv.Key.row < currentDisplayMatrix[kv.Key.col].Count &&
+          cell.SymbolId != currentDisplayMatrix[kv.Key.col][kv.Key.row])
+      {
+        ApplySymbol(cell, currentDisplayMatrix[kv.Key.col][kv.Key.row]);
+      }
+    }
+
+    fullyLockedColumns.Clear();
+    int requiredRows = RowCount;
+    foreach (var kv in rowCountsByCol)
+    {
+      if (kv.Value.Count >= requiredRows) fullyLockedColumns.Add(kv.Key);
+    }
+
+    holdOverlayHeld = locks != null;
+    if (winDarkenOverlay != null && !winOverlayHeld && !featureOverlayHeld)
+      winDarkenOverlay.SetActive(holdOverlayHeld);
+  }
+
+  #endregion
+
   #region Golden Reel Anticipation
 
   private int GetBonusSymbolId()
   {
-    if (gameManager?.gameConfig != null && gameManager.gameConfig.bonusSymbolId > 0)
+    if (gameManager?.gameConfig != null && gameManager.gameConfig.bonusSymbolId >= 0)
       return gameManager.gameConfig.bonusSymbolId;
     return bonusSymbolId;
   }
 
   private int GetGoldenCatSymbolId()
   {
-    if (gameManager?.gameConfig != null && gameManager.gameConfig.scatterSymbolId >= 0)
+    if (gameManager?.gameConfig != null)
       return gameManager.gameConfig.scatterSymbolId;
     return goldenCatSymbolId;
   }
@@ -953,7 +1086,7 @@ public class SlotView : MonoBehaviour
   /// the loop by then through UIManager.isSpecialWinActive. Autoplay and free spins get the
   /// popup and then stop; they never see stages 2 and 3.
   /// </summary>
-  internal void ShowWinLineAnimation(List<WinLine> winLines, System.Action onComplete)
+  internal void ShowWinLineAnimation(List<WinLine> winLines, System.Action onComplete, bool playAllOnce = false)
   {
     if (winLines == null || winLines.Count == 0)
     {
@@ -962,7 +1095,7 @@ public class SlotView : MonoBehaviour
     }
 
     KillWinTweens();
-    winAnimationCoroutine = StartCoroutine(PlayWinPresentation(winLines, onComplete));
+    winAnimationCoroutine = StartCoroutine(PlayWinPresentation(winLines, onComplete, playAllOnce));
   }
 
   /// <summary>
@@ -978,6 +1111,7 @@ public class SlotView : MonoBehaviour
 
   private int CountTotalGoldenCats()
   {
+    if (gameManager?.gameConfig == null || gameManager.gameConfig.scatterSymbolId < 0) return 0;
     int count = 0;
     int scatterId = GetGoldenCatSymbolId();
     if (resultCells != null)
@@ -1016,8 +1150,14 @@ public class SlotView : MonoBehaviour
   }
 
 
-private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action onComplete)
+private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action onComplete, bool playAllOnce = false)
 {
+    if (playAllOnce && winAnimationLayer != null)
+    {
+      winOverlayHeld = true;
+      SetWinOverlayActive(true);
+    }
+
     if (winPresentationDelay > 0f)
       yield return new WaitForSeconds(winPresentationDelay);
 
@@ -1066,15 +1206,16 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     }
 
     // Autoplay and free spins never see the per-line breakdown; the next spin follows.
-    if (gameManager != null && (gameManager.isAutoPlaying || gameManager.isInFreeSpins))
+    bool isAutoOrFree = gameManager != null && (gameManager.isAutoPlaying || gameManager.isInFreeSpins);
+    if (allWinPositions.Count > 0 && (playAllOnce || (isAutoOrFree && !showPopup)))
     {
-      if (allWinPositions.Count > 0 && !showPopup)
-      {
-        StartCoroutine(ShowAndPlayWin(allWinPositions));
-        yield return new WaitForSeconds(1.5f);
-      }
-
+      StartCoroutine(ShowAndPlayWin(allWinPositions));
+      yield return new WaitForSeconds(1.5f);
       LowerAllWinCells();
+    }
+
+    if (isAutoOrFree)
+    {
       ReleaseWinOverlay();
       winAnimationCoroutine = null;
       onComplete?.Invoke();
@@ -1218,6 +1359,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     foreach (var win in wins)
     {
       if (stickyWilds.ContainsKey(win.cell)) continue;
+      if (lockedHoldCells.ContainsKey(win.cell)) { win.cell.MoveToAnimationLayer(winAnimationLayer); continue; }
       if (liftedWinCells.Add(win.cell)) win.cell.MoveToAnimationLayer(winAnimationLayer);
     }
   }
@@ -1441,13 +1583,13 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
   private void SetWinOverlayActive(bool active)
   {
     // While the reels are spinning, the black overlay must always remain disabled.
-    if (active && isSpinning) return;
+    if (active && isSpinning && !holdOverlayHeld) return;
 
     // EITHER hold blocks a hide, and the feature hold is the stronger of the two. A free-spin
     // intro deliberately starts a spin while its popups are still up, and that spin's
     // StartSpin -> KillWinTweens -> ReleaseWinOverlay would otherwise take the panel down out
     // from under them. Only FadeOutOverlay clears the feature hold.
-    if (!active && (winOverlayHeld || featureOverlayHeld)) return;
+    if (!active && (winOverlayHeld || featureOverlayHeld || holdOverlayHeld)) return;
     if (winDarkenOverlay != null && winDarkenOverlay.activeSelf != active)
       winDarkenOverlay.SetActive(active);
   }
@@ -1537,7 +1679,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
       {
         if (column?.cells == null) continue;
         foreach (var cell in column.cells)
-          if (cell != null) cell.ResetVisualState();
+          if (cell != null) cell.ResetVisualState(returnHome: !lockedHoldCells.ContainsKey(cell));
       }
     }
     // ResetVisualState above already put every lifted cell back home.
@@ -1577,6 +1719,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     KillAllTweens();
     KillWinTweens(stopCoroutine: true, interruptedBySpin: false);
     ClearStickyWilds();
+    SetHoldLocks(null);
   }
   private void DrawAllWinLines(List<WinLine> winLines)
   {
@@ -1613,6 +1756,12 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
 internal class SlotColumn
 {
   [SerializeField]internal List<SlotSymbolView> cells = new List<SlotSymbolView>(16);
+}
+
+[System.Serializable]
+internal class LockOverlayColumn
+{
+  [SerializeField] internal List<GameObject> overlays = new List<GameObject>(3);
 }
 
 /// <summary>Win animation configuration for one symbol id.</summary>

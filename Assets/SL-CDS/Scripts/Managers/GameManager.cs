@@ -33,6 +33,7 @@ public class GameManager : MonoBehaviour
   private Coroutine autoPlayCoroutine;
 
   internal bool isInFreeSpins;
+  internal bool isInHoldAndRespin;
   internal int freeSpinsRemaining;
   internal int freeSpinsUsed;
   internal bool waitingForFreeSpinStart;
@@ -95,9 +96,12 @@ public class GameManager : MonoBehaviour
     balanceSyncedDuringSpin = false;
     stopRequested = false;
     isInFreeSpins = false;
+    isInHoldAndRespin = false;
     freeSpinsRemaining = 0;
     freeSpinsUsed = 0;
     waitingForFreeSpinStart = false;
+    slotView?.SetHoldLocks(null);
+    uiManager?.SetHoldRespinDisplay(false, animate: false);
     currentRound = null;
     pendingRound = null;
     pendingTreasureHunt = false;
@@ -139,17 +143,7 @@ public class GameManager : MonoBehaviour
         uiManager.StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
     }
 
-    bool reconnectTreasureHunt = (gameConfig?.features != null && gameConfig.features.treasureHuntActive)
-        || HasTreasureHunt(gameConfig?.features?.activeFeature);
-
-    if (reconnectTreasureHunt)
-    {
-      pendingTreasureHunt = true;
-      pendingHuntData = new TreasureHuntData { triggered = true, isReconnect = true };
-      uiManager?.DisableControlsDuringWinAnimation();
-      if (gameObject.activeInHierarchy) StartCoroutine(ProcessSpecialFeaturesAfterWin());
-    }
-    else if (fsRemaining > 0 && socketManager != null && socketManager.isConnected && gameObject.activeInHierarchy)
+    if (fsRemaining > 0 && socketManager != null && socketManager.isConnected && gameObject.activeInHierarchy)
     {
       StartCoroutine(DelayBeforeNextFreeSpin());
     }
@@ -237,7 +231,7 @@ public class GameManager : MonoBehaviour
     if (socketManager == null || !socketManager.isConnected || playerData == null) return;
 
     double totalPay = GetTotalPay();
-    if (!isInFreeSpins && playerData.balance < totalPay)
+    if (!isInFreeSpins && !isInHoldAndRespin && playerData.balance < totalPay)
     {
       if (popupManager != null)
       {
@@ -252,7 +246,7 @@ public class GameManager : MonoBehaviour
   internal void RequestStop()
   {
     if (currentState != GameState.Spinning) return;
-    if (isInFreeSpins) return;
+    if (isInFreeSpins || isInHoldAndRespin) return;
 
     if (isAutoPlaying)
     {
@@ -331,7 +325,6 @@ public class GameManager : MonoBehaviour
       bool endsRound = isInFreeSpins && currentRound != null &&
                        (lastResult.isRoundOver || lastResult.serverSpinsRemaining <= 0);
       LatchFreeSpinTrigger();
-      LatchTreasureHuntTrigger();
     }    
 
     // 4. Cosmetic hold, interruptible by Stop.
@@ -368,7 +361,9 @@ public class GameManager : MonoBehaviour
 
   private void LatchFreeSpinTrigger()
   {
-    if (isInFreeSpins || pendingRound != null || lastResult == null) return;
+    if (isInFreeSpins || isInHoldAndRespin || pendingRound != null || lastResult == null) return;
+    if (lastResult.holdLocks != null) return;
+    if (gameConfig?.features?.freeGames != null && !gameConfig.features.freeGames.enabled) return;
 
     int spins = 0;
     if (lastResult.scatter != null && lastResult.scatter.freeGamesTriggered)
@@ -378,12 +373,6 @@ public class GameManager : MonoBehaviour
     else if (lastResult.serverSpinsRemaining > 0)
     {
       spins = lastResult.serverSpinsRemaining;
-    }
-    else
-    {
-      int scatterCount = CountScatterSymbols(lastResult.resultMatrix);
-      if (scatterCount >= 3)
-        spins = scatterCount == 3 ? 7 : (scatterCount == 4 ? 9 : 11);
     }
 
     if (spins > 0)
@@ -404,10 +393,27 @@ public class GameManager : MonoBehaviour
       };
     }
 
+    bool wasInHoldAndRespin = isInHoldAndRespin;
+    isInHoldAndRespin = lastResult != null && lastResult.holdLocks != null;
+    bool holdAndRespinJustEnded = wasInHoldAndRespin && !isInHoldAndRespin;
+    slotView?.SetHoldLocks(lastResult?.holdLocks);
+
+    if (!wasInHoldAndRespin && isInHoldAndRespin)
+    {
+      int initRespins = gameConfig?.features?.holdAndRespin?.initialRespinCount ?? 0;
+      if (initRespins <= 0) initRespins = gameConfig?.lockConfig?.respinAward ?? 0;
+      if (initRespins <= 0 && lastResult != null) initRespins = lastResult.respinsRemaining;
+      uiManager?.SetHoldRespinDisplay(true, initRespins);
+    }
+    else if (isInHoldAndRespin)
+      uiManager?.SetHoldRespinDisplay(true, lastResult != null ? lastResult.respinsRemaining : 0);
+    else if (holdAndRespinJustEnded)
+      uiManager?.SetHoldRespinDisplay(false);
+
     // Fold this free spin into the round total BEFORE the HUD is updated below — the win field
     // reads currentRound.accumulatedWin, so doing it after (as ProcessSpinResult used to) left
     // the bottom bar showing the previous spin's total all the way through this one.
-    if (isInFreeSpins && currentRound != null && lastResult != null)
+    if (isInFreeSpins && !isInHoldAndRespin && currentRound != null && lastResult != null)
       currentRound.RecordSpin(lastResult.winAmount, lastResult.serverSpinsRemaining,
           lastResult.hasServerTotalRoundWin ? lastResult.serverTotalRoundWin : (double?)null);
 
@@ -437,18 +443,20 @@ public class GameManager : MonoBehaviour
     // if (pendingRound != null && pigMeters != null)
     //   pigMeters.EnterTriggerState(pendingRound.contributors);
 
-    if (lastResult != null && lastResult.winLines != null && lastResult.winLines.Count > 0)
+    bool deferWinsDuringHold = isInHoldAndRespin && (gameConfig?.features?.holdAndRespin?.evaluateWinsAtEnd ?? true);
+
+    if (!deferWinsDuringHold && lastResult != null && lastResult.winLines != null && lastResult.winLines.Count > 0)
     {
-      slotView.ShowWinLineAnimation(lastResult.winLines, OnWinAnimationComplete);
+      slotView.ShowWinLineAnimation(lastResult.winLines, OnWinAnimationComplete, playAllOnce: holdAndRespinJustEnded);
     }
-    else if (lastResult != null && lastResult.winAmount > 0 && slotView != null)
+    else if (!deferWinsDuringHold && lastResult != null && lastResult.winAmount > 0 && slotView != null)
     {
       // No lines but still a win (a jackpot award, the trigger's 1x stake): popup only.
       slotView.ShowWinPopupOnly(lastResult.winAmount, OnWinAnimationComplete);
     }
     else
     {
-      if (!pendingTreasureHunt) slotView?.ShowNoWinOverlay();
+      if (!pendingTreasureHunt && !isInHoldAndRespin && !holdAndRespinJustEnded) slotView?.ShowNoWinOverlay();
       OnWinAnimationComplete();
     }
   }
@@ -534,7 +542,7 @@ public class GameManager : MonoBehaviour
     // The free-spin trigger presentation lands here, after the coin flights and the whole win
     // presentation have played. It does NOT fall through to ResumeAfterSpecialFeature: the
     // presenter starts the first free spin itself, once the player has dismissed its popup.
-    if (pendingRound != null)
+    if (!isInHoldAndRespin && pendingRound != null)
     {
       var round = pendingRound;
       pendingRound = null;
@@ -559,7 +567,7 @@ public class GameManager : MonoBehaviour
 
   private void ResumeAfterSpecialFeature()
   {
-    if (isAutoPlaying || isInFreeSpins)
+    if (!isInHoldAndRespin && (isAutoPlaying || isInFreeSpins))
     {
       StartCoroutine(DelayBeforeNextRound());
     }
@@ -699,7 +707,12 @@ public class GameManager : MonoBehaviour
 
     lastResult = null;
 
-    if (isAutoPlaying && !isInFreeSpins)
+    if (isInHoldAndRespin)
+    {
+      currentState = GameState.Idle;
+      StartCoroutine(DelayBeforeNextFreeSpin());
+    }
+    else if (isAutoPlaying && !isInFreeSpins)
     {
       if (autoPlayTotalRounds != -1)
       {
@@ -884,13 +897,15 @@ public class GameManager : MonoBehaviour
 
   private IEnumerator DelayBeforeNextFreeSpin()
   {
-    yield return new WaitForSeconds(0.3f);
+    yield return new WaitForSeconds(isInHoldAndRespin ? 1f : 0.3f);
 
     // Wait for special win popup if it's still active or pending
     while (uiManager.IsSpecialWinActive)
     {
       yield return null;
     }
+
+    if (!isInFreeSpins && !isInHoldAndRespin) yield break;
 
     RequestSpin();
   }
@@ -944,6 +959,9 @@ public class GameManager : MonoBehaviour
       StopAutoPlay();
     }
 
+    isInHoldAndRespin = false;
+    slotView?.SetHoldLocks(null);
+    uiManager?.SetHoldRespinDisplay(false, animate: false);
     currentState = GameState.Idle;
     // Note: The disconnection popup is shown by SocketIOManager.OnSocketDisconnected()
     // to avoid duplicates. GameManager only cleans up state here.
