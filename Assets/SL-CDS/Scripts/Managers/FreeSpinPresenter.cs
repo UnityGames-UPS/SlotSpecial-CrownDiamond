@@ -62,10 +62,12 @@ internal class FreeSpinPresenter : MonoBehaviour
   [SerializeField] private CanvasGroup winPanelGroup;
 
   [SerializeField] private GameObject congratsPopup;
-  // [SerializeField] private RectTransform congratsPopupRect;
+  [SerializeField] private RectTransform congratsPopupRect;
 
   [Tooltip("Dismisses the congratulations popup and collects winnings.")]
   [SerializeField] private Button congratsCollectButton;
+  [SerializeField] private Button collectButton;
+  [SerializeField] private Button collectButtonPortrait;
   [SerializeField] private Spine.Unity.SkeletonGraphic congratsSpine;
   [SerializeField] private string congratsPopupAnim = "Pop_Up";
   [SerializeField] private string congratsLoopAnim = "Loop";
@@ -119,8 +121,10 @@ internal class FreeSpinPresenter : MonoBehaviour
   // The round the outro is closing, so a cancelled outro can still apply its reset meters.
   private FreeSpinRound outroRound;
   private bool dismissRequested;
+  private bool startRequested;
   private bool collectRequested;
   private bool introStopRequested;
+  private CanvasGroup triggeredPopupGroup;
 
   // Where the waves animation lived before Awake reparented it, so teardown can put it back
   // rather than leaving the scene permanently rearranged.
@@ -138,6 +142,7 @@ internal class FreeSpinPresenter : MonoBehaviour
     // Several of these ship active in the scene so the art can be authored — without this
     // they would all be visible from boot, stacked over the reels.
     SetActive(triggeredPopup, false);
+    if (triggeredPopup != null) triggeredPopupGroup = triggeredPopup.GetComponent<CanvasGroup>();
     if (triggeredSpine == null && triggeredPopup != null)
     {
       triggeredSpine = triggeredPopup.GetComponentInChildren<Spine.Unity.SkeletonGraphic>(true);
@@ -156,11 +161,14 @@ internal class FreeSpinPresenter : MonoBehaviour
     SetActive(catCarRoot, false);
 
     if (okToProceedButton != null) okToProceedButton.onClick.AddListener(OnDismissPressed);
-    if (startButton != null) startButton.onClick.AddListener(OnDismissPressed);
-    if (startButtonPortrait != null) startButtonPortrait.onClick.AddListener(OnDismissPressed);
+    if (startButton != null) startButton.onClick.AddListener(OnStartPressed);
+    if (startButtonPortrait != null) startButtonPortrait.onClick.AddListener(OnStartPressed);
     if (congratsCollectButton != null) congratsCollectButton.onClick.AddListener(OnCollectPressed);
+    if (collectButton != null) collectButton.onClick.AddListener(OnCollectPressed);
+    if (collectButtonPortrait != null) collectButtonPortrait.onClick.AddListener(OnCollectPressed);
 
-    SetDismissButtons(false);
+    SetOkButton(false);
+    SetStartButtons(visible: false, interactable: false);
     SetCollectButton(false);
 
     ValidateWiring();
@@ -189,16 +197,18 @@ internal class FreeSpinPresenter : MonoBehaviour
                        "and startButtonPortrait.", this);
 
 
-    else if (winPanelGroup == null )//&& congratsPopup.GetComponentInParent<CanvasGroup>() != null
+    if (winPanelGroup == null)
       Debug.LogError("[FreeSpins] winPanelGroup is unassigned ", this);
   }
 
   private void OnDestroy()
   {
     if (okToProceedButton != null) okToProceedButton.onClick.RemoveListener(OnDismissPressed);
-    if (startButton != null) startButton.onClick.RemoveListener(OnDismissPressed);
-    if (startButtonPortrait != null) startButtonPortrait.onClick.RemoveListener(OnDismissPressed);
+    if (startButton != null) startButton.onClick.RemoveListener(OnStartPressed);
+    if (startButtonPortrait != null) startButtonPortrait.onClick.RemoveListener(OnStartPressed);
     if (congratsCollectButton != null) congratsCollectButton.onClick.RemoveListener(OnCollectPressed);
+    if (collectButton != null) collectButton.onClick.RemoveListener(OnCollectPressed);
+    if (collectButtonPortrait != null) collectButtonPortrait.onClick.RemoveListener(OnCollectPressed);
 
     KillPopupTweens();
   }
@@ -223,6 +233,14 @@ internal class FreeSpinPresenter : MonoBehaviour
     sequence = StartCoroutine(TriggerRoutine(round));
   }
 
+  internal void BeginRetrigger(int extraSpins, int spinsUsed, int totalSpins)
+  {
+    if (extraSpins <= 0) return;
+
+    if (sequence != null) StopCoroutine(sequence);
+    sequence = StartCoroutine(RetriggerRoutine(extraSpins, spinsUsed, totalSpins));
+  }
+
   /// <summary>
   /// Park until the running sequence finishes or is cancelled. Both exits clear
   /// <see cref="IsActive"/>, so this cannot outlive the presentation.
@@ -241,13 +259,27 @@ internal class FreeSpinPresenter : MonoBehaviour
       yield return StartCoroutine(slotView.PlayScatterTriggerAnimation());
 
 
-    yield return StartCoroutine(ShowTriggeredPopup(round));
-    yield return StartCoroutine(PlayTransitionAnimation(round));// play the cat animation
+    yield return StartCoroutine(ShowTriggeredPopup(round.totalSpins));
+    // yield return StartCoroutine(PlayTransitionAnimation(round));// play the cat animation
 
+    Coroutine bgSwitch = null;
     if (uiManager != null)
     {
-      // yield return StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
+      bgSwitch = StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
       uiManager.ShowFreeSpinDisplay(round.totalSpins);
+    }
+
+    if (slotView != null)
+      yield return StartCoroutine(slotView.PlayVisibleSymbolsRandomizeAnimation());
+
+    if (bgSwitch != null) yield return bgSwitch;
+
+    if (startButton != null || startButtonPortrait != null)
+    {
+      startRequested = false;
+      SetStartButtons(visible: true, interactable: true);
+      while (!startRequested) yield return null;
+      SetStartButtons(visible: false, interactable: false);
     }
 
 
@@ -266,46 +298,46 @@ internal class FreeSpinPresenter : MonoBehaviour
     uiManager?.OnWinPopupClosed();
   }
 
-  private IEnumerator ShowTriggeredPopup(FreeSpinRound round)
+  private IEnumerator RetriggerRoutine(int extraSpins, int spinsUsed, int totalSpins)
+  {
+    IsActive = true;
+    uiManager?.OnWinPopupOpened();
+
+    if (slotView != null)
+      yield return StartCoroutine(slotView.PlayScatterTriggerAnimation());
+
+    uiManager?.UpdateFreeSpinCount(spinsUsed, totalSpins);
+    slotView?.ReleaseFeatureOverlay();
+
+    sequence = null;
+    IsActive = false;
+    uiManager?.OnWinPopupClosed();
+  }
+
+  private IEnumerator ShowTriggeredPopup(int spinsAwarded)
   {
     if (triggeredPopup == null) yield break;
 
-    SpriteNumberFormatter.Apply(triggeredCountText, round.totalSpins,
+    yield return new WaitForSeconds(0.4f);
+
+    SpriteNumberFormatter.Apply(triggeredCountText, spinsAwarded,
                                 maxDecimals: 0, grouping: false);
 
 
     dismissRequested = false;
-    if (triggeredPopupRect != null) triggeredPopupRect.localScale = Vector3.one;
-
-    var spine = triggeredSpine != null ? triggeredSpine : triggeredPopup.GetComponentInChildren<Spine.Unity.SkeletonGraphic>(true);
+    SetStartButtons(visible: true, interactable: false);
     SetActive(triggeredPopup, true);
     Debug.Log($"[FreeSpins] ShowTriggeredPopup activated! popup.activeInHierarchy={triggeredPopup.activeInHierarchy}");
     // AudioManager.Instance?.PlayFreeSpinRewarded();
-    if (spine != null)
-    {
-      if (!spine.IsValid || spine.AnimationState == null)
-      {
-        spine.Initialize(true);
-      }
-      spine.Skeleton?.SetToSetupPose();
-      spine.AnimationState?.ClearTracks();
-      var track = spine.AnimationState?.SetAnimation(0, "Pop_Up", false);
+    yield return StartCoroutine(AnimatePopup(triggeredPopupGroup, triggeredPopupRect, show: true, duration: 0.4f));
 
-    }
-
-
-    SetDismissButtons(true);
+    SetOkButton(true);
 
     while (!dismissRequested) yield return null;
 
-    SetDismissButtons(false);
+    SetOkButton(false);
 
-    if (spine != null)
-    {
-      var track = spine.AnimationState?.SetAnimation(0, "End", false);
-      if (track != null && track.Animation != null)
-        yield return new WaitForSeconds(track.Animation.Duration);
-    }
+    yield return StartCoroutine(AnimatePopup(triggeredPopupGroup, triggeredPopupRect, show: false));
 
     SetActive(triggeredPopup, false);
   }
@@ -327,19 +359,22 @@ internal class FreeSpinPresenter : MonoBehaviour
   /// Both start buttons are driven, not just the on-screen orientation's, so a rotation while
   /// the popup is up finds the other one already in the right state.
   /// </summary>
-  private void SetDismissButtons(bool active)
+  private void SetOkButton(bool interactable)
   {
-    if (okToProceedButton != null) okToProceedButton.interactable = active;
-    // AudioManager.Instance?.PlayFreeSpinRewarded();
-    SetButton(startButton, active);
-    SetButton(startButtonPortrait, active);
+    if (okToProceedButton != null) okToProceedButton.interactable = interactable;
   }
 
-  private static void SetButton(Button button, bool active)
+  private void SetStartButtons(bool visible, bool interactable)
+  {
+    SetButtonState(startButton, visible, interactable);
+    SetButtonState(startButtonPortrait, visible, interactable);
+  }
+
+  private static void SetButtonState(Button button, bool visible, bool interactable)
   {
     if (button == null) return;
-    SetActive(button.gameObject, active);
-    button.interactable = active;
+    SetActive(button.gameObject, visible);
+    button.interactable = interactable;
   }
 
   private void OnDismissPressed()
@@ -348,11 +383,16 @@ internal class FreeSpinPresenter : MonoBehaviour
     {
       dismissRequested = true;
       AudioManager.Instance?.PlayButton();
-      AudioManager.Instance?.PlayFreeSpinRewarded();
     }
-    if (congratsPopup != null && congratsPopup.activeInHierarchy)
+  }
+
+  private void OnStartPressed()
+  {
+    if (!startRequested)
     {
-      OnCollectPressed();
+      startRequested = true;
+      AudioManager.Instance?.PlayButton();
+      AudioManager.Instance?.PlayFreeSpinRewarded();
     }
   }
 
@@ -423,17 +463,14 @@ internal class FreeSpinPresenter : MonoBehaviour
     yield return StartCoroutine(ShowCongratulations(round));
 
 
-    Coroutine motorboat = StartCoroutine(PlayCatCar());
-    float switchDelay = catCarDuration * catCarBackgroundSwitchAt;
-    if (switchDelay > 0f) yield return new WaitForSeconds(switchDelay);
+    // Coroutine motorboat = StartCoroutine(PlayCatCar());
+    // float switchDelay = catCarDuration * catCarBackgroundSwitchAt;
+    // if (switchDelay > 0f) yield return new WaitForSeconds(switchDelay);
 
-    Coroutine backgroundSwitch = uiManager != null
-        ? StartCoroutine(uiManager.SwitchBackground(freeSpin: false))
-        : null;
+    if (uiManager != null)
+      yield return StartCoroutine(uiManager.SwitchBackground(freeSpin: false));
 
-    yield return motorboat;
-
-    if (backgroundSwitch != null) yield return backgroundSwitch;
+    // yield return motorboat;
 
     uiManager?.HideFreeSpinDisplay();
 
@@ -458,7 +495,7 @@ internal class FreeSpinPresenter : MonoBehaviour
 
     double winAmount = round.accumulatedWin;
     int decimals = SpriteNumberFormatter.DecimalsUsed(winAmount, congratsMaxDecimals);
-    while (decimals < congratsMaxDecimals && winAmount * Mathf.Pow(10, decimals) < 30) decimals++;
+    if (winAmount > 0) while (decimals < congratsMaxDecimals && winAmount * Mathf.Pow(10, decimals) < 30) decimals++;
 
     // Start at 0 using existing ApplyFixed and reset scale to 1
     if (congratsTotalWinText != null)
@@ -468,44 +505,11 @@ internal class FreeSpinPresenter : MonoBehaviour
     }
     SpriteNumberFormatter.ApplyFixed(congratsTotalWinText, 0d, decimals, grouping: false);
 
-    // The shared WinPanel first. Its CanvasGroup is left at alpha 0 by WinPopupController, and
-    // the panel itself may be switched off in the scene — a child activated under either
-    // renders nothing at all, which looks exactly like the popup failing to open.
-    ShowWinPanel(true);
-
-    // Started before the scale-up so the panel arrives mid-animation.
-    // CoinAnimator.PlayLoop(congratsBgAnim, congratsBgAnimSpeed);
-    // congratsFountain?.Play();
-
+    if (winPanelGroup != null && !winPanelGroup.gameObject.activeSelf)
+      winPanelGroup.gameObject.SetActive(true);
     SetActive(congratsPopup, true);
     AudioManager.Instance?.PlayCongratulations();
-
-    // // The triggering pigs' meters drop back to their defaults as the panel opens.
-    // ApplyFinalMeters(round);
-
-    if (!congratsPopup.activeInHierarchy)
-    {
-      Transform dead = FirstInactiveAncestor(congratsPopup.transform);
-      Debug.LogError($"[FreeSpins] CongratulationsPopup is not visible because " +
-                     $"'{(dead != null ? dead.name : "an ancestor")}' is inactive in the " +
-                     "scene. Enable it, or move the popup under a live parent.", this);
-    }
-
-    // congratsPopupRect.localScale = Vector3.zero;
-
-    // yield return congratsPopupRect.DOScale(1f, popupScaleUpDuration).SetEase(popupScaleUpEase)
-    //                               .WaitForCompletion();
-
-    var spine = congratsSpine != null ? congratsSpine : congratsPopup?.GetComponentInChildren<Spine.Unity.SkeletonGraphic>(true);
-    if (spine != null)
-    {
-      if (spine.AnimationState == null) spine.Initialize(false);
-      spine.Skeleton?.SetToSetupPose();
-      spine.AnimationState?.ClearTracks();
-      spine.AnimationState?.SetAnimation(0, congratsPopupAnim, loop: false);
-      spine.AnimationState?.AddAnimation(0, congratsLoopAnim, loop: true, 0f);
-      spine.Update(0f);
-    }
+    yield return StartCoroutine(AnimatePopup(winPanelGroup, congratsPopupRect, show: true));
 
     // Auto-discover collect button under congratsPopup if unassigned
     if (congratsCollectButton == null && congratsPopup != null)
@@ -532,24 +536,18 @@ internal class FreeSpinPresenter : MonoBehaviour
       congratsCollectButton.onClick.AddListener(OnCollectPressed);
     }
 
-    if (congratsTotalWinText != null)
-    {
-      var textBtn = congratsTotalWinText.GetComponent<Button>() ?? congratsTotalWinText.gameObject.AddComponent<Button>();
-      textBtn.onClick.RemoveListener(OnCollectPressed);
-      textBtn.onClick.AddListener(OnCollectPressed);
-    }
-
-    // Wait for player to click collect button while counting up for 3s
+    // Wait for player to click collect button while counting up
     collectRequested = false;
     SetCollectButton(true);
 
+    float countDuration = congratsHoldDuration > 0f ? congratsHoldDuration : 2f;
     float elapsed = 0f;
     while (!collectRequested)
     {
-      if (elapsed < 3f)
+      if (elapsed < countDuration)
       {
         elapsed += Time.deltaTime;
-        double current = elapsed < 3f ? winAmount * (elapsed / 3f) : winAmount;
+        double current = elapsed < countDuration ? winAmount * (elapsed / countDuration) : winAmount;
         SpriteNumberFormatter.ApplyFixed(congratsTotalWinText, current, decimals, grouping: false);
       }
       yield return null;
@@ -559,41 +557,45 @@ internal class FreeSpinPresenter : MonoBehaviour
 
     SetCollectButton(false);
 
-    float shrinkDuration = 0.5f;
-    if (spine != null)
-    {
-      var track = spine.AnimationState?.SetAnimation(0, congratsEndAnim, loop: false);
-      if (track != null && track.Animation != null)
-        shrinkDuration = track.Animation.Duration;
-    }
-
-    if (congratsTotalWinText != null)
-      congratsTotalWinText.transform.DOScale(Vector3.zero, shrinkDuration).SetEase(Ease.InBack);
-
-    yield return new WaitForSeconds(shrinkDuration);
+    yield return StartCoroutine(AnimatePopup(winPanelGroup, congratsPopupRect, show: false));
 
     // Force update the balance text now that player collects the money!
     uiManager?.UpdateBalanceDisplay(force: true);
 
-    // Stopped before the panel closes so the shower's own fade overlaps it, rather than the
-    // coins cutting out the instant the thing they decorate has gone.
-    // if (congratsFountain != null && congratsFountain.IsPlaying) congratsFountain.Stop();
-
-    // yield return congratsPopupRect.DOScale(0f, popupScaleDownDuration).SetEase(popupScaleDownEase)
-    //                               .WaitForCompletion();
-
-    // CoinAnimator.Stop(congratsBgAnim);
     SetActive(congratsPopup, false);
     ShowWinPanel(false);
+  }
+
+  private IEnumerator AnimatePopup(CanvasGroup group, RectTransform boxRect, bool show, float duration = 0.25f)
+  {
+    if (group != null)
+    {
+      group.DOKill();
+      if (show) group.alpha = 0f;
+      group.blocksRaycasts = show;
+      group.interactable = show;
+      group.DOFade(show ? 1f : 0f, duration).SetEase(show ? Ease.OutQuad : Ease.InQuad);
+    }
+
+    if (boxRect != null)
+    {
+      boxRect.DOKill();
+      if (show) boxRect.localScale = Vector3.zero;
+      yield return boxRect.DOScale(show ? Vector3.one : Vector3.zero, duration)
+                          .SetEase(show ? Ease.OutBack : Ease.InBack)
+                          .WaitForCompletion();
+    }
+    else if (duration > 0f)
+    {
+      yield return new WaitForSeconds(duration);
+    }
   }
 
   private void SetCollectButton(bool active)
   {
     if (congratsCollectButton != null) congratsCollectButton.interactable = active;
-    if (congratsTotalWinText != null && congratsTotalWinText.TryGetComponent<Button>(out var textBtn))
-      textBtn.interactable = active;
-    SetButton(startButton, active);
-    SetButton(startButtonPortrait, active);
+    SetButtonState(collectButton, active, active);
+    SetButtonState(collectButtonPortrait, active, active);
   }
 
   public void OnCollectPressed()
@@ -673,93 +675,93 @@ internal class FreeSpinPresenter : MonoBehaviour
   //   SetActive(motorboatRoot, false);
   // }
 
-  private IEnumerator PlayCatCar()
-  {
-    if (catCarRoot == null) yield break;
-
-    float duration = catCarDuration;
-    var skeleton = catCarRoot.GetComponentInChildren<Spine.Unity.SkeletonGraphic>(true);
-    if (skeleton != null)
-    {
-      if (skeleton.AnimationState == null) skeleton.Initialize(false);
-      skeleton.Skeleton?.SetToSetupPose();
-      skeleton.AnimationState?.ClearTracks();
-      var track = skeleton.AnimationState?.SetAnimation(0, "animation", loop: false);
-      skeleton.Update(0f);
-      if (track != null && track.Animation != null && track.Animation.Duration > 0f)
-      {
-        duration = track.Animation.Duration;
-      }
-    }
-
-    if (catCarTransitionBlackScreen != null)
-    {
-      catCarTransitionBlackScreen.gameObject.SetActive(true);
-      catCarTransitionBlackScreen.alpha = 1f;
-      catCarTransitionBlackScreen.blocksRaycasts = true;
-    }
-
-    SetActive(catCarRoot, true);
-
-    yield return new WaitForSeconds(duration);
-
-    SetActive(catCarRoot, false);
-
-    if (catCarTransitionBlackScreen != null)
-    {
-      yield return catCarTransitionBlackScreen
-          .DOFade(0f, blackScreenFadeOutDuration)
-          .WaitForCompletion();
-
-      catCarTransitionBlackScreen.gameObject.SetActive(false);
-    }
-  }
-
-  private IEnumerator PlayTransitionAnimation(FreeSpinRound round)
-  {
-      if (transitionSpine == null) yield break;
-
-      // 1. Show the solid black screen
-      if (catTransitionBlackScreen != null)
-      {
-          catTransitionBlackScreen.gameObject.SetActive(true);
-          catTransitionBlackScreen.alpha = 1f;
-          catTransitionBlackScreen.blocksRaycasts = true;
-      }
-
-      // 2. Enable spine first so OnEnable runs and AnimationState is valid, then set animation.
-      transitionSpine.gameObject.SetActive(true);
-      if (!transitionSpine.IsValid || transitionSpine.AnimationState == null)
-      {
-          transitionSpine.Initialize(true);
-      }
-      transitionSpine.Skeleton?.SetToSetupPose();
-      transitionSpine.AnimationState?.ClearTracks();
-      var track = transitionSpine.AnimationState?.SetAnimation(0, transitionAnimName, loop: false);
-
-      float spineDuration = (track != null && track.Animation != null) ? track.Animation.Duration : 1.5f;
-      yield return new WaitForSeconds(spineDuration);
-
-      // 3. Hide the Spine animation
-      transitionSpine.gameObject.SetActive(false);
-
-      // 4. Swap background & top counter while still black
-      if (uiManager != null)
-      {
-          yield return StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
-          if (round != null) uiManager.ShowFreeSpinDisplay(round.totalSpins);
-      }
-
-      // 5. Fade out the black screen smoothly
-      if (catTransitionBlackScreen != null)
-      {
-          yield return catTransitionBlackScreen
-              .DOFade(0f, blackScreenFadeOutDuration)
-              .WaitForCompletion();
-
-          catTransitionBlackScreen.gameObject.SetActive(false);
-      }
-  }
+  // private IEnumerator PlayCatCar()
+  // {
+  //   if (catCarRoot == null) yield break;
+  //
+  //   float duration = catCarDuration;
+  //   var skeleton = catCarRoot.GetComponentInChildren<Spine.Unity.SkeletonGraphic>(true);
+  //   if (skeleton != null)
+  //   {
+  //     if (skeleton.AnimationState == null) skeleton.Initialize(false);
+  //     skeleton.Skeleton?.SetToSetupPose();
+  //     skeleton.AnimationState?.ClearTracks();
+  //     var track = skeleton.AnimationState?.SetAnimation(0, "animation", loop: false);
+  //     skeleton.Update(0f);
+  //     if (track != null && track.Animation != null && track.Animation.Duration > 0f)
+  //     {
+  //       duration = track.Animation.Duration;
+  //     }
+  //   }
+  //
+  //   if (catCarTransitionBlackScreen != null)
+  //   {
+  //     catCarTransitionBlackScreen.gameObject.SetActive(true);
+  //     catCarTransitionBlackScreen.alpha = 1f;
+  //     catCarTransitionBlackScreen.blocksRaycasts = true;
+  //   }
+  //
+  //   SetActive(catCarRoot, true);
+  //
+  //   yield return new WaitForSeconds(duration);
+  //
+  //   SetActive(catCarRoot, false);
+  //
+  //   if (catCarTransitionBlackScreen != null)
+  //   {
+  //     yield return catCarTransitionBlackScreen
+  //         .DOFade(0f, blackScreenFadeOutDuration)
+  //         .WaitForCompletion();
+  //
+  //     catCarTransitionBlackScreen.gameObject.SetActive(false);
+  //   }
+  // }
+  //
+  // private IEnumerator PlayTransitionAnimation(FreeSpinRound round)
+  // {
+  //     if (transitionSpine == null) yield break;
+  //
+  //     // 1. Show the solid black screen
+  //     if (catTransitionBlackScreen != null)
+  //     {
+  //         catTransitionBlackScreen.gameObject.SetActive(true);
+  //         catTransitionBlackScreen.alpha = 1f;
+  //         catTransitionBlackScreen.blocksRaycasts = true;
+  //     }
+  //
+  //     // 2. Enable spine first so OnEnable runs and AnimationState is valid, then set animation.
+  //     transitionSpine.gameObject.SetActive(true);
+  //     if (!transitionSpine.IsValid || transitionSpine.AnimationState == null)
+  //     {
+  //         transitionSpine.Initialize(true);
+  //     }
+  //     transitionSpine.Skeleton?.SetToSetupPose();
+  //     transitionSpine.AnimationState?.ClearTracks();
+  //     var track = transitionSpine.AnimationState?.SetAnimation(0, transitionAnimName, loop: false);
+  //
+  //     float spineDuration = (track != null && track.Animation != null) ? track.Animation.Duration : 1.5f;
+  //     yield return new WaitForSeconds(spineDuration);
+  //
+  //     // 3. Hide the Spine animation
+  //     transitionSpine.gameObject.SetActive(false);
+  //
+  //     // 4. Swap background & top counter while still black
+  //     if (uiManager != null)
+  //     {
+  //         yield return StartCoroutine(uiManager.SwitchBackground(freeSpin: true));
+  //         if (round != null) uiManager.ShowFreeSpinDisplay(round.totalSpins);
+  //     }
+  //
+  //     // 5. Fade out the black screen smoothly
+  //     if (catTransitionBlackScreen != null)
+  //     {
+  //         yield return catTransitionBlackScreen
+  //             .DOFade(0f, blackScreenFadeOutDuration)
+  //             .WaitForCompletion();
+  //
+  //         catTransitionBlackScreen.gameObject.SetActive(false);
+  //     }
+  // }
 
   #endregion
 
@@ -783,6 +785,7 @@ internal class FreeSpinPresenter : MonoBehaviour
     sequence = null;
     StopAllCoroutines();
     ResetIntroPopups();
+    KillPopupTweens();
 
     if (congratsSpine != null && congratsSpine.IsValid)
     {
@@ -812,7 +815,10 @@ internal class FreeSpinPresenter : MonoBehaviour
     SpriteNumberFormatter.Clear(congratsTotalWinText);
     ShowWinPanel(false);
     SetActive(catCarRoot, false);
-    SetDismissButtons(false);
+    dismissRequested = false;
+    startRequested = false;
+    SetOkButton(false);
+    SetStartButtons(visible: false, interactable: false);
     SetCollectButton(false);
 
     // KillWinTweens released the WIN hold on the darkening panel before calling us, but the
@@ -833,6 +839,11 @@ internal class FreeSpinPresenter : MonoBehaviour
   private void KillPopupTweens()
   {
     triggeredPopupRect?.DOKill();
+    triggeredPopupGroup?.DOKill();
+    congratsPopupRect?.DOKill();
+    winPanelGroup?.DOKill();
+    if (triggeredPopupRect != null) triggeredPopupRect.localScale = Vector3.one;
+    if (congratsPopupRect != null) congratsPopupRect.localScale = Vector3.one;
   }
 
   private static void SetActive(GameObject target, bool active)

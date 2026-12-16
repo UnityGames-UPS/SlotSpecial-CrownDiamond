@@ -249,10 +249,15 @@ public class UIManager : MonoBehaviour
     private int currentHoldRespinsRemaining = 0;
     private bool isHoldRespinDisplayShown = false;
 
+    private static readonly Vector2 FreeSpinDisplayPortraitPos = new Vector2(48f, -525f);
+    private Vector2 freeSpinDisplayLandscapePos;
+
     private void Awake()
     {
         // All four backgrounds are active in the scene; settle on base/landscape until
         // OrientationChange.Start reports the real orientation.
+        if (freeSpinDisplayRoot != null && freeSpinDisplayRoot.transform is RectTransform fsRect)
+            freeSpinDisplayLandscapePos = fsRect.anchoredPosition;
         ApplyBackgroundVisibility();
 
         if (jsFunctCalls != null)
@@ -1235,8 +1240,7 @@ public class UIManager : MonoBehaviour
     internal void OnFreeSpinsEnded(double totalRoundWin, int totalSpinsUsed)
     {
         totalFreeSpinsAwarded = 0;
-        SpriteNumberFormatter.Apply(totalFSText, 0, maxDecimals: 0, grouping: false);
-        SpriteNumberFormatter.Apply(currentFSText, 0, maxDecimals: 0, grouping: false);
+        SpriteNumberFormatter.Clear(currentFSText);
 
         HideFreeSpinDisplay();
 
@@ -1260,7 +1264,6 @@ public class UIManager : MonoBehaviour
         totalFreeSpinsAwarded = totalSpins;
 
         if (freeSpinDisplayRoot) freeSpinDisplayRoot.SetActive(true);
-        SpriteNumberFormatter.Apply(totalFSText, totalSpins, maxDecimals: 0, grouping: false);
 
         UpdateFreeSpinCount(0, totalSpins);
         UpdateWinDisplay(gameManager?.currentRound != null ? gameManager.currentRound.accumulatedWin : 0);
@@ -1326,12 +1329,11 @@ public class UIManager : MonoBehaviour
         if (totalSpins > 0)
         {
             totalFreeSpinsAwarded = totalSpins;
-            SpriteNumberFormatter.Apply(totalFSText, totalFreeSpinsAwarded, maxDecimals: 0, grouping: false);
         }
 
-        int remaining = Mathf.Clamp(totalFreeSpinsAwarded - playedSpins, 0, Mathf.Max(0, totalFreeSpinsAwarded));
-
-        SpriteNumberFormatter.Apply(currentFSText, remaining, maxDecimals: 0, grouping: false);
+        int played = Mathf.Clamp(playedSpins, 0, Mathf.Max(0, totalFreeSpinsAwarded));
+        if (currentFSText != null)
+            currentFSText.text = $"{SpriteNumberFormatter.Format(played, 0, false)} <sprite=10> {SpriteNumberFormatter.Format(totalFreeSpinsAwarded, 0, false)}";
     }
 
     internal void UpdateFreeSpinCountFromRemaining(int remainingSpins)
@@ -1340,11 +1342,10 @@ public class UIManager : MonoBehaviour
         if (targetTotal > totalFreeSpinsAwarded)
         {
             totalFreeSpinsAwarded = targetTotal;
-            SpriteNumberFormatter.Apply(totalFSText, totalFreeSpinsAwarded, maxDecimals: 0, grouping: false);
         }
 
         int remaining = Mathf.Clamp(remainingSpins, 0, Mathf.Max(0, totalFreeSpinsAwarded));
-        SpriteNumberFormatter.Apply(currentFSText, remaining, maxDecimals: 0, grouping: false);
+        UpdateFreeSpinCount(Mathf.Max(0, totalFreeSpinsAwarded - remaining), totalFreeSpinsAwarded);
     }
 
     private void OnEnable()
@@ -1374,10 +1375,14 @@ public class UIManager : MonoBehaviour
     /// </summary>
     private void ApplyBackgroundVisibility()
     {
-        SetBackgroundShown(baseBackground, !isFreeSpinBackground && (!isPortraitLayout || baseBackgroundPortrait == baseBackground));
-        if (baseBackgroundPortrait != baseBackground) SetBackgroundShown(baseBackgroundPortrait, !isFreeSpinBackground && isPortraitLayout);
-        SetBackgroundShown(freeSpinBackground, isFreeSpinBackground && !isPortraitLayout);
-        SetBackgroundShown(freeSpinBackgroundPortrait, isFreeSpinBackground && isPortraitLayout);
+        bool hasFreeSpinBg = (isPortraitLayout ? freeSpinBackgroundPortrait : freeSpinBackground) != null;
+        bool showFreeSpinBg = isFreeSpinBackground && hasFreeSpinBg;
+        SetBackgroundShown(baseBackground, !showFreeSpinBg && (!isPortraitLayout || baseBackgroundPortrait == baseBackground));
+        if (baseBackgroundPortrait != baseBackground) SetBackgroundShown(baseBackgroundPortrait, !showFreeSpinBg && isPortraitLayout);
+        SetBackgroundShown(freeSpinBackground, showFreeSpinBg && !isPortraitLayout);
+        SetBackgroundShown(freeSpinBackgroundPortrait, showFreeSpinBg && isPortraitLayout);
+        if (freeSpinDisplayRoot != null && freeSpinDisplayRoot.transform is RectTransform fsRect)
+            fsRect.anchoredPosition = isPortraitLayout ? FreeSpinDisplayPortraitPos : freeSpinDisplayLandscapePos;
     }
 
     private static void SetBackgroundShown(CanvasGroup group, bool shown)
@@ -1403,6 +1408,11 @@ public class UIManager : MonoBehaviour
 
         var baseGroup = isPortraitLayout ? baseBackgroundPortrait : baseBackground;
         var freeSpinGroup = isPortraitLayout ? freeSpinBackgroundPortrait : freeSpinBackground;
+        if (freeSpinGroup == null || freeSpinGroup == baseGroup)
+        {
+            ApplyBackgroundVisibility();
+            yield break;
+        }
         var fadingIn = freeSpin ? freeSpinGroup : baseGroup;
         var fadingOut = freeSpin ? baseGroup : freeSpinGroup;
 

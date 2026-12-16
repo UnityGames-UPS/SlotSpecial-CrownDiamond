@@ -1597,17 +1597,25 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     SetWinOverlayActive(true);
     EnforceWinLayerOrder();
   }
-  internal IEnumerator PlayScatterTriggerAnimation()
+
+  private List<(SlotSymbolView cell, int symbolId)> CollectResultCells(int symbolId)
   {
     var wins = new List<(SlotSymbolView cell, int symbolId)>();
-    int scatterId = GetGoldenCatSymbolId();
-    if (resultCells != null)
+    if (resultCells != null && symbolId >= 0)
     {
       foreach (var col in resultCells)
         foreach (var cell in col.cells)
-          if (cell != null && cell.SymbolId == scatterId)
-            wins.Add((cell, scatterId));
+          if (cell != null && cell.SymbolId == symbolId)
+            wins.Add((cell, symbolId));
     }
+    return wins;
+  }
+
+  internal IEnumerator PlayScatterTriggerAnimation(int loops = 2)
+  {
+    var wins = CollectResultCells(GetBonusSymbolId());
+    if (wins.Count == 0 && gameManager?.gameConfig != null && gameManager.gameConfig.scatterSymbolId >= 0)
+      wins = CollectResultCells(gameManager.gameConfig.scatterSymbolId);
 
     if (wins.Count == 0) yield break;
 
@@ -1615,7 +1623,53 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     ShowWinCells(wins);
     AudioManager.Instance?.StopWin();
     AudioManager.Instance?.PlayScatterTrigger();
-    yield return PlayWinPass(wins, loopSpine: true);
+    for (int i = 0; i < Mathf.Max(1, loops); i++)
+      yield return PlayWinPass(wins, loopSpine: false);
+  }
+
+  internal IEnumerator PlayVisibleSymbolsRandomizeAnimation()
+  {
+    SettleSymbolsForFeature();
+    ReleaseFeatureOverlay();
+
+    if (resultCells == null) yield break;
+
+    for (int col = 0; col < resultCells.Count; col++)
+    {
+      var column = resultCells[col]?.cells;
+      if (column == null) continue;
+
+      for (int row = 0; row < column.Count; row++)
+      {
+        var cell = column[row];
+        if (cell == null) continue;
+
+        int randomId = RandomFillerSymbolId();
+        int captureCol = col;
+        int captureRow = row;
+        cell.transform.DOKill();
+        cell.transform.localScale = Vector3.one;
+
+        Sequence seq = DOTween.Sequence();
+        seq.Append(cell.transform.DOScale(Vector3.zero, 0.25f).SetEase(Ease.InBack));
+        seq.AppendCallback(() =>
+        {
+          ApplySymbol(cell, randomId);
+          if (currentDisplayMatrix != null && captureCol < currentDisplayMatrix.Count && captureRow < currentDisplayMatrix[captureCol].Count)
+            currentDisplayMatrix[captureCol][captureRow] = randomId;
+        });
+        seq.AppendInterval(0.05f);
+        seq.Append(cell.transform.DOScale(Vector3.one, 0.30f).SetEase(Ease.OutBack));
+        seq.OnKill(() =>
+        {
+          if (cell != null) cell.transform.localScale = Vector3.one;
+          mysteryTweens.Remove(seq);
+        });
+        mysteryTweens.Add(seq);
+      }
+    }
+
+    while (HasActiveMysteryTweens()) yield return null;
   }
 
   internal IEnumerator PlayBonusTriggerAnimation()

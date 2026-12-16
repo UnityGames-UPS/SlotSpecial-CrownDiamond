@@ -51,6 +51,7 @@ public class GameManager : MonoBehaviour
   /// presentation must play AFTER the coin flights and the win lines, not instead of them.
   /// </summary>
   private FreeSpinRound pendingRound;
+  private int pendingRetriggerSpins;
   private bool pendingTreasureHunt;
   private TreasureHuntData pendingHuntData;
   public bool HasPendingTreasureHunt => pendingTreasureHunt;
@@ -104,6 +105,7 @@ public class GameManager : MonoBehaviour
     uiManager?.SetHoldRespinDisplay(false, animate: false);
     currentRound = null;
     pendingRound = null;
+    pendingRetriggerSpins = 0;
     pendingTreasureHunt = false;
     pendingHuntData = null;
     _pendingBonusResult = null;
@@ -414,8 +416,17 @@ public class GameManager : MonoBehaviour
     // reads currentRound.accumulatedWin, so doing it after (as ProcessSpinResult used to) left
     // the bottom bar showing the previous spin's total all the way through this one.
     if (isInFreeSpins && !isInHoldAndRespin && currentRound != null && lastResult != null)
+    {
+      int prevTotal = currentRound.totalSpins;
       currentRound.RecordSpin(lastResult.winAmount, lastResult.serverSpinsRemaining,
           lastResult.hasServerTotalRoundWin ? lastResult.serverTotalRoundWin : (double?)null);
+      freeSpinsUsed = currentRound.spinsUsed;
+      int addedSpins = currentRound.totalSpins - prevTotal;
+      bool retriggered = addedSpins > 0
+          || (lastResult.scatter != null && lastResult.scatter.freeGamesTriggered && lastResult.scatter.spinsAwarded > 0);
+      if (retriggered)
+        pendingRetriggerSpins = addedSpins > 0 ? addedSpins : lastResult.scatter.spinsAwarded;
+    }
 
     // The HUD updates straight away and the state returns to Idle; the win presentation
     // plays out on top and does not gate that. SlotView fires OnWinAnimationComplete at the
@@ -560,6 +571,17 @@ public class GameManager : MonoBehaviour
 
       StartFreeSpins(round);
       yield break;
+    }
+
+    if (isInFreeSpins && !isInHoldAndRespin && pendingRetriggerSpins > 0)
+    {
+      int extraSpins = pendingRetriggerSpins;
+      pendingRetriggerSpins = 0;
+      if (freeSpinPresenter != null)
+      {
+        freeSpinPresenter.BeginRetrigger(extraSpins, currentRound != null ? currentRound.spinsUsed : freeSpinsUsed, currentRound != null ? currentRound.totalSpins : freeSpinsRemaining);
+        yield return freeSpinPresenter.WaitForCompletion();
+      }
     }
 
     ResumeAfterSpecialFeature();
@@ -932,6 +954,7 @@ public class GameManager : MonoBehaviour
 
     isInFreeSpins = false;
     freeSpinsRemaining = 0;
+    pendingRetriggerSpins = 0;
 
     double totalRoundWin = currentRound != null ? currentRound.accumulatedWin : 0;
     int totalSpinsUsed = currentRound != null ? currentRound.spinsUsed : 0;
