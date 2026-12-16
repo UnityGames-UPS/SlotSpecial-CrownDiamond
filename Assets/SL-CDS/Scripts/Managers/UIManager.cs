@@ -308,6 +308,7 @@ public class UIManager : MonoBehaviour
         SetGameObjectActive(settingsPanel, settingsPanelPortrait, false);
         if (gameRulesPanel) gameRulesPanel.SetActive(false);
         if (guidePanel) guidePanel.SetActive(false);
+        UpdateWinDisplay(0);
         HideFreeSpinDisplay();
         SetHoldRespinDisplay(false, animate: false);
         UpdatePingDisplay("-- ms");
@@ -1373,8 +1374,8 @@ public class UIManager : MonoBehaviour
     /// </summary>
     private void ApplyBackgroundVisibility()
     {
-        SetBackgroundShown(baseBackground, !isFreeSpinBackground && !isPortraitLayout);
-        SetBackgroundShown(baseBackgroundPortrait, !isFreeSpinBackground && isPortraitLayout);
+        SetBackgroundShown(baseBackground, !isFreeSpinBackground && (!isPortraitLayout || baseBackgroundPortrait == baseBackground));
+        if (baseBackgroundPortrait != baseBackground) SetBackgroundShown(baseBackgroundPortrait, !isFreeSpinBackground && isPortraitLayout);
         SetBackgroundShown(freeSpinBackground, isFreeSpinBackground && !isPortraitLayout);
         SetBackgroundShown(freeSpinBackgroundPortrait, isFreeSpinBackground && isPortraitLayout);
     }

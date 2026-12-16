@@ -168,6 +168,8 @@ public class SlotView : MonoBehaviour
   // Cells currently covered by a Mystery locker, populated the moment the result arrives and
   // drained when the reveal finishes.
   private readonly List<SlotSymbolView> activeLockers = new List<SlotSymbolView>();
+  private readonly Dictionary<(int col, int row), int> pendingMysteryTargets = new Dictionary<(int col, int row), int>();
+  private readonly List<Tween> mysteryTweens = new List<Tween>();
 
   // Cells showing a coin this spin, in server order, each paired with the plan saying what
   // that coin does to its meter when it lands. Populated the moment the result arrives,
@@ -512,6 +514,44 @@ public class SlotView : MonoBehaviour
     }
 
     currentDisplayMatrix = resultMatrix;
+    pendingMysteryTargets.Clear();
+
+    var features = gameManager?.gameConfig?.features;
+    var mysteryCfg = features?.mystery;
+    var holdCfg = features?.holdAndRespin;
+    var doubleCfg = features?.doubleReward;
+
+    bool maskHoldStack = mysteryCfg != null && mysteryCfg.enabled && holdCfg != null && holdCfg.enabled
+        && gameManager != null && !gameManager.isInHoldAndRespin && gameManager.lastResult?.holdLocks != null
+        && holdCfg.initialLockedPositions != null && holdCfg.initialLockedPositions.rows != null;
+    bool maskDoubleStack = !maskHoldStack && mysteryCfg != null && mysteryCfg.enabled && doubleCfg != null && doubleCfg.enabled
+        && gameManager?.lastResult != null && gameManager.lastResult.doubleRewardTriggered;
+
+    if (maskHoldStack)
+    {
+      int col = holdCfg.initialLockedPositions.reel;
+      if (col >= 0 && col < resultMatrix.Count && col < ReelCount && resultMatrix[col] != null)
+      {
+        foreach (int row in holdCfg.initialLockedPositions.rows)
+        {
+          if (row >= 0 && row < resultMatrix[col].Count && row < RowCount && resultMatrix[col][row] != holdCfg.triggerSymbolId)
+            pendingMysteryTargets[(col, row)] = resultMatrix[col][row];
+        }
+      }
+    }
+    else if (maskDoubleStack)
+    {
+      int col = doubleCfg.sourceReel;
+      int maxRows = doubleCfg.sourceCount > 0 ? Mathf.Min(doubleCfg.sourceCount, RowCount) : RowCount;
+      if (col >= 0 && col < resultMatrix.Count && col < ReelCount && resultMatrix[col] != null)
+      {
+        for (int row = 0; row < resultMatrix[col].Count && row < maxRows; row++)
+        {
+          if (resultMatrix[col][row] != doubleCfg.sourceSymbolId)
+            pendingMysteryTargets[(col, row)] = resultMatrix[col][row];
+        }
+      }
+    }
 
     for (int col = 0; col < resultMatrix.Count && col < ReelCount; col++)
     {
@@ -528,7 +568,11 @@ public class SlotView : MonoBehaviour
           continue;
         }
         if (lockedHoldCells.ContainsKey(cell)) continue;
-        int visualSymbolId = (stickyWilds.ContainsKey(cell)) ? RandomNonWildSymbolId() : symbolId;
+        int visualSymbolId = stickyWilds.ContainsKey(cell)
+            ? RandomNonWildSymbolId()
+            : (pendingMysteryTargets.ContainsKey((col, row))
+                ? (maskHoldStack ? holdCfg.triggerSymbolId : doubleCfg.sourceSymbolId)
+                : symbolId);
         ApplySymbol(cell, visualSymbolId);
       }
     }
@@ -805,13 +849,20 @@ public class SlotView : MonoBehaviour
     // after the settle tween would leave the loop running under the last reel's overshoot.
     AudioManager.Instance?.StopReelSpin();
 
-    // Wait on the last column's settle tween. Guarded because Kill() can null it out.
-    Tween last = null;
-    for (int col = reelTweens.Length - 1; col >= 0; col--)
+    for (int col = 0; col < reelTweens.Length; col++)
     {
-      if (reelTweens[col] != null) { last = reelTweens[col]; break; }
+      if (reelTweens[col] != null && reelTweens[col].IsActive())
+        yield return reelTweens[col].WaitForCompletion();
     }
-    if (last != null && last.IsActive()) yield return last.WaitForCompletion();
+
+    var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
+    if (mysteryCfg != null && mysteryCfg.enabled)
+    {
+      for (int col = 0; col < count; col++)
+        if (spinningColumns.Contains(col)) TransformMysteryInColumn(col);
+
+      while (HasActiveMysteryTweens()) yield return null;
+    }
 
     KillAllTweens();
     isSpinning = false;
@@ -838,6 +889,70 @@ public class SlotView : MonoBehaviour
     reelTweens[col] = reel
         .DOLocalMoveY(restY, DurationFor(spinTopY, restY))
         .SetEase(Ease.OutBack, stopOvershoot);
+  }
+
+  private void TransformMysteryInColumn(int col)
+  {
+    var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
+    if (mysteryCfg == null || !mysteryCfg.enabled) return;
+
+    for (int row = 0; row < RowCount; row++)
+    {
+      var cell = ResultCell(col, row);
+      if (cell == null || lockedHoldCells.ContainsKey(cell)) continue;
+
+      int targetSymbolId = -1;
+      if (pendingMysteryTargets.TryGetValue((col, row), out int serverTargetId))
+      {
+        pendingMysteryTargets.Remove((col, row));
+        targetSymbolId = serverTargetId;
+      }
+      else if (cell.SymbolId == mysteryCfg.symbolId)
+      {
+        targetSymbolId = PickMysteryTargetSymbolId(mysteryCfg);
+      }
+
+      if (targetSymbolId < 0 || targetSymbolId == cell.SymbolId) continue;
+
+      cell.transform.DOKill();
+      cell.transform.localScale = Vector3.one;
+      int resolvedId = targetSymbolId;
+      Sequence seq = DOTween.Sequence();
+      seq.AppendInterval(0.2f);
+      seq.Append(cell.transform.DOScale(Vector3.zero, 0.30f).SetEase(Ease.InBack));
+      seq.AppendCallback(() => ApplySymbol(cell, resolvedId));
+      seq.AppendInterval(0.08f);
+      seq.Append(cell.transform.DOScale(Vector3.one, 0.40f).SetEase(Ease.OutBack));
+      seq.OnKill(() =>
+      {
+        if (cell != null) cell.transform.localScale = Vector3.one;
+        mysteryTweens.Remove(seq);
+      });
+      mysteryTweens.Add(seq);
+    }
+  }
+
+  private int PickMysteryTargetSymbolId(Mystery mysteryCfg)
+  {
+    if (mysteryCfg?.targetSymbols == null || mysteryCfg.targetSymbols.Count == 0) return -1;
+
+    var eligible = new List<int>(mysteryCfg.targetSymbols.Count);
+    for (int i = 0; i < mysteryCfg.targetSymbols.Count; i++)
+    {
+      int id = mysteryCfg.targetSymbols[i];
+      if (mysteryCfg.excludeSymbols != null && mysteryCfg.excludeSymbols.Contains(id)) continue;
+      if (symbolSprites != null && (id < 0 || id >= symbolSprites.Length || symbolSprites[id] == null)) continue;
+      eligible.Add(id);
+    }
+
+    if (eligible.Count == 0) return -1;
+    return mysteryCfg.randomTransformation ? eligible[Random.Range(0, eligible.Count)] : eligible[0];
+  }
+
+  private bool HasActiveMysteryTweens()
+  {
+    mysteryTweens.RemoveAll(t => t == null || !t.IsActive());
+    return mysteryTweens.Count > 0;
   }
 
   #endregion
@@ -1712,6 +1827,10 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
       reelTweens[i]?.Kill();
       reelTweens[i] = null;
     }
+    for (int i = mysteryTweens.Count - 1; i >= 0; i--)
+      mysteryTweens[i]?.Kill();
+    mysteryTweens.Clear();
+    pendingMysteryTargets.Clear();
   }
 
   private void OnDestroy()

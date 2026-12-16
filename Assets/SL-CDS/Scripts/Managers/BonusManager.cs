@@ -13,6 +13,8 @@ public class BonusManager : MonoBehaviour
     [SerializeField] private GameObject huntLoadingScreenLandscape;
     [SerializeField] private GameObject landscapeBottomBar;
     [SerializeField] private GameObject portraitBottomBar;
+    [SerializeField] private GameObject landscapeBottomBarBG;
+    [SerializeField] private GameObject portraitBottomBarBG;
 
     [Header("Spine Loading Screen")]
     [SerializeField] private SkeletonGraphic huntLoadingSpinePortrait;
@@ -321,6 +323,8 @@ public class BonusManager : MonoBehaviour
 
         if (portraitBottomBar) portraitBottomBar.SetActive(false);
         if (landscapeBottomBar) landscapeBottomBar.SetActive(false);
+        if (portraitBottomBarBG) portraitBottomBarBG.SetActive(false);
+        if (landscapeBottomBarBG) landscapeBottomBarBG.SetActive(false);
 
         if (BonusPanel)
         {
@@ -498,6 +502,8 @@ public class BonusManager : MonoBehaviour
 
         if (portraitBottomBar) portraitBottomBar.SetActive(true);
         if (landscapeBottomBar) landscapeBottomBar.SetActive(true);
+        if (portraitBottomBarBG) portraitBottomBarBG.SetActive(true);
+        if (landscapeBottomBarBG) landscapeBottomBarBG.SetActive(true);
 
         if (uiManager != null)
             yield return uiManager.ShowTreasureHuntWinPopup(_bonusTotalWin);
