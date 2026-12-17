@@ -122,6 +122,13 @@ public class SlotView : MonoBehaviour
   [SerializeField] private float normalAnticipationDuration = 2.5f;
   [SerializeField] private float turboAnticipationDuration = 1.0f;
 
+  [Header("Replica Reels")]
+  [SerializeField] private RectTransform[] replicaGoldenReels;
+  [SerializeField] private float replicaRevealDuration = 0.45f;
+  [SerializeField] private float replicaRevealStagger = 0.15f;
+  private float[] replicaReelHeights;
+  private readonly List<Tween> replicaTweens = new List<Tween>();
+
   [Header("Symbol Info Card")]
   [SerializeField] private SymbolInfoCard symbolInfoCard;
 
@@ -169,6 +176,7 @@ public class SlotView : MonoBehaviour
   // drained when the reveal finishes.
   private readonly List<SlotSymbolView> activeLockers = new List<SlotSymbolView>();
   private readonly Dictionary<(int col, int row), int> pendingMysteryTargets = new Dictionary<(int col, int row), int>();
+  private readonly List<(SlotSymbolView cell, int col, int row)> mysteryConvertedDollarCells = new List<(SlotSymbolView cell, int col, int row)>();
   private readonly List<Tween> mysteryTweens = new List<Tween>();
 
   // Cells showing a coin this spin, in server order, each paired with the plan saying what
@@ -376,6 +384,7 @@ public class SlotView : MonoBehaviour
     featureOverlayHeld = false;
     if (!holdOverlayHeld && winDarkenOverlay != null && winDarkenOverlay.activeSelf)
       winDarkenOverlay.SetActive(false);
+    ResetReplicaReels();
     HideAllWinLineTexts();
     if (symbolInfoCard) symbolInfoCard.HideCard();
   }
@@ -515,6 +524,7 @@ public class SlotView : MonoBehaviour
 
     currentDisplayMatrix = resultMatrix;
     pendingMysteryTargets.Clear();
+    mysteryConvertedDollarCells.Clear();
 
     var features = gameManager?.gameConfig?.features;
     var mysteryCfg = features?.mystery;
@@ -553,6 +563,22 @@ public class SlotView : MonoBehaviour
       }
     }
 
+    var mysteryReveals = gameManager?.lastResult?.mysteryReveals;
+    if (mysteryCfg != null && mysteryCfg.enabled && mysteryReveals != null && mysteryReveals.Count > 0)
+    {
+      for (int i = 0; i < mysteryReveals.Count; i++)
+      {
+        var reveal = mysteryReveals[i];
+        if (reveal?.position == null || reveal.position.Count < 2) continue;
+        int row = reveal.position[0];
+        int col = reveal.position[1];
+        if (col < 0 || col >= resultMatrix.Count || col >= ReelCount || resultMatrix[col] == null) continue;
+        if (row < 0 || row >= resultMatrix[col].Count || row >= RowCount) continue;
+        if (!pendingMysteryTargets.ContainsKey((col, row)) && resultMatrix[col][row] != mysteryCfg.symbolId)
+          pendingMysteryTargets[(col, row)] = resultMatrix[col][row];
+      }
+    }
+
     for (int col = 0; col < resultMatrix.Count && col < ReelCount; col++)
     {
       var column = resultMatrix[col];
@@ -571,7 +597,7 @@ public class SlotView : MonoBehaviour
         int visualSymbolId = stickyWilds.ContainsKey(cell)
             ? RandomNonWildSymbolId()
             : (pendingMysteryTargets.ContainsKey((col, row))
-                ? (maskHoldStack ? holdCfg.triggerSymbolId : doubleCfg.sourceSymbolId)
+                ? (maskHoldStack ? holdCfg.triggerSymbolId : (maskDoubleStack ? doubleCfg.sourceSymbolId : mysteryCfg.symbolId))
                 : symbolId);
         ApplySymbol(cell, visualSymbolId);
       }
@@ -699,6 +725,7 @@ public class SlotView : MonoBehaviour
     // ResetAllCellVisuals already hid any locker still up from an interrupted reveal; this
     // drops our claim on those cells so the new round starts from an empty list.
     activeLockers.Clear();
+    mysteryConvertedDollarCells.Clear();
 
 
     // Deliberately NOT shuffling here. At this moment the column is parked at restY with
@@ -862,6 +889,11 @@ public class SlotView : MonoBehaviour
         if (spinningColumns.Contains(col)) TransformMysteryInColumn(col);
 
       while (HasActiveMysteryTweens()) yield return null;
+
+      if (mysteryConvertedDollarCells.Count > 0 && (gameManager == null || !gameManager.IsFreeSpinTriggeredThisSpin()))
+      {
+        yield return StartCoroutine(PlayConvertedDollarOnceAndRevert(mysteryCfg.symbolId));
+      }
     }
 
     KillAllTweens();
@@ -896,6 +928,13 @@ public class SlotView : MonoBehaviour
     var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
     if (mysteryCfg == null || !mysteryCfg.enabled) return;
 
+    int bonusId = GetBonusSymbolId();
+    var freeGamesCfg = gameManager?.gameConfig?.features?.freeGames;
+    int minBonusTrigger = (freeGamesCfg != null && freeGamesCfg.minTrigger > 0) ? freeGamesCfg.minTrigger : 3;
+    bool forceFreeSpinDollar = bonusId >= 0
+        && gameManager != null && gameManager.IsFreeSpinTriggeredThisSpin()
+        && CountTotalBonusInMatrix() < minBonusTrigger;
+
     for (int row = 0; row < RowCount; row++)
     {
       var cell = ResultCell(col, row);
@@ -909,27 +948,95 @@ public class SlotView : MonoBehaviour
       }
       else if (cell.SymbolId == mysteryCfg.symbolId)
       {
-        targetSymbolId = PickMysteryTargetSymbolId(mysteryCfg);
+        targetSymbolId = forceFreeSpinDollar ? bonusId : PickMysteryTargetSymbolId(mysteryCfg);
       }
 
       if (targetSymbolId < 0 || targetSymbolId == cell.SymbolId) continue;
 
-      cell.transform.DOKill();
-      cell.transform.localScale = Vector3.one;
       int resolvedId = targetSymbolId;
-      Sequence seq = DOTween.Sequence();
-      seq.AppendInterval(0.2f);
-      seq.Append(cell.transform.DOScale(Vector3.zero, 0.30f).SetEase(Ease.InBack));
-      seq.AppendCallback(() => ApplySymbol(cell, resolvedId));
-      seq.AppendInterval(0.08f);
-      seq.Append(cell.transform.DOScale(Vector3.one, 0.40f).SetEase(Ease.OutBack));
-      seq.OnKill(() =>
+      int captureCol = col;
+      int captureRow = row;
+      TweenCellSymbolTransform(cell, resolvedId, initialDelay: 0.2f, onApplied: () =>
       {
-        if (cell != null) cell.transform.localScale = Vector3.one;
-        mysteryTweens.Remove(seq);
+        if (bonusId >= 0 && resolvedId == bonusId)
+          mysteryConvertedDollarCells.Add((cell, captureCol, captureRow));
       });
-      mysteryTweens.Add(seq);
     }
+  }
+
+  private void TweenCellSymbolTransform(SlotSymbolView cell, int targetSymbolId, float initialDelay = 0.2f, System.Action onApplied = null)
+  {
+    if (cell == null) return;
+    cell.transform.DOKill();
+    cell.transform.localScale = Vector3.one;
+    Sequence seq = DOTween.Sequence();
+    if (initialDelay > 0f) seq.AppendInterval(initialDelay);
+    seq.Append(cell.transform.DOScale(Vector3.zero, 0.30f).SetEase(Ease.InBack));
+    seq.AppendCallback(() =>
+    {
+      ApplySymbol(cell, targetSymbolId);
+      onApplied?.Invoke();
+    });
+    seq.AppendInterval(0.08f);
+    seq.Append(cell.transform.DOScale(Vector3.one, 0.40f).SetEase(Ease.OutBack));
+    seq.OnKill(() =>
+    {
+      if (cell != null) cell.transform.localScale = Vector3.one;
+      mysteryTweens.Remove(seq);
+    });
+    mysteryTweens.Add(seq);
+  }
+
+  private IEnumerator PlayConvertedDollarOnceAndRevert(int mysteryId)
+  {
+    int bonusId = GetBonusSymbolId();
+    var wins = new List<(SlotSymbolView cell, int symbolId)>(mysteryConvertedDollarCells.Count);
+    for (int i = 0; i < mysteryConvertedDollarCells.Count; i++)
+    {
+      var cell = mysteryConvertedDollarCells[i].cell;
+      if (cell != null && cell.SymbolId == bonusId)
+        wins.Add((cell, bonusId));
+    }
+
+    if (wins.Count > 0)
+    {
+      if (holdOverlayHeld) ShowWinCells(wins);
+      yield return PlayWinPass(wins, loopSpine: false);
+    }
+
+    yield return StartCoroutine(RevertMysteryConvertedDollars(mysteryId));
+
+    if (holdOverlayHeld) LowerAllWinCells();
+  }
+
+  private IEnumerator RevertMysteryConvertedDollars(int mysteryId)
+  {
+    if (mysteryId < 0 || mysteryConvertedDollarCells.Count == 0)
+    {
+      mysteryConvertedDollarCells.Clear();
+      yield break;
+    }
+
+    for (int i = 0; i < mysteryConvertedDollarCells.Count; i++)
+    {
+      var (cell, col, row) = mysteryConvertedDollarCells[i];
+      if (cell == null) continue;
+
+      int captureCol = col;
+      int captureRow = row;
+      cell.StopWinAnimation(0f);
+      TweenCellSymbolTransform(cell, mysteryId, initialDelay: 0f, onApplied: () =>
+      {
+        if (currentDisplayMatrix != null && captureCol >= 0 && captureCol < currentDisplayMatrix.Count
+            && currentDisplayMatrix[captureCol] != null && captureRow >= 0 && captureRow < currentDisplayMatrix[captureCol].Count)
+        {
+          currentDisplayMatrix[captureCol][captureRow] = mysteryId;
+        }
+      });
+    }
+
+    mysteryConvertedDollarCells.Clear();
+    while (HasActiveMysteryTweens()) yield return null;
   }
 
   private int PickMysteryTargetSymbolId(Mystery mysteryCfg)
@@ -1120,8 +1227,17 @@ public class SlotView : MonoBehaviour
     }
 
     holdOverlayHeld = locks != null;
-    if (winDarkenOverlay != null && !winOverlayHeld && !featureOverlayHeld)
-      winDarkenOverlay.SetActive(holdOverlayHeld);
+    if (winDarkenOverlay != null)
+    {
+      if (holdOverlayHeld)
+      {
+        if (!winDarkenOverlay.activeSelf) winDarkenOverlay.SetActive(true);
+      }
+      else if (!winOverlayHeld && !featureOverlayHeld && winDarkenOverlay.activeSelf)
+      {
+        winDarkenOverlay.SetActive(false);
+      }
+    }
   }
 
   #endregion
@@ -1156,6 +1272,23 @@ public class SlotView : MonoBehaviour
   private int CountGoldenCatsInColumn(int col) => CountSymbolInColumn(col, GetGoldenCatSymbolId());
   private int CountBonusInColumn(int col) => CountSymbolInColumn(col, GetBonusSymbolId());
 
+  private int CountTotalBonusInMatrix()
+  {
+    int total = 0;
+    for (int col = 0; col < ReelCount; col++)
+      total += CountBonusInColumn(col);
+    return total;
+  }
+
+  private int GetMysterySymbolId()
+  {
+    var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
+    if (mysteryCfg != null && mysteryCfg.symbolId >= 0) return mysteryCfg.symbolId;
+    if (gameManager?.gameConfig != null && gameManager.gameConfig.mysterySymbolId >= 0)
+      return gameManager.gameConfig.mysterySymbolId;
+    return -1;
+  }
+
   private void SetGoldenEffect(int col, bool active)
   {
     if (goldenReelEffects == null || goldenReelEffects.Length == 0) return;
@@ -1181,6 +1314,61 @@ public class SlotView : MonoBehaviour
     if (goldenReelEffects == null) return;
     for (int i = 0; i < goldenReelEffects.Length; i++)
       SetGoldenEffect(i, false);
+  }
+
+  #endregion
+
+  #region Replica Reels
+
+  internal void PlayReplicaReels(List<int> reelIndices, bool fastMode = false)
+  {
+    ResetReplicaReels();
+    if (replicaGoldenReels == null || reelIndices == null) return;
+
+    float duration = Mathf.Max(0.05f, replicaRevealDuration) * (fastMode ? 0.5f : 1f);
+    float stagger = Mathf.Max(0f, replicaRevealStagger) * (fastMode ? 0.5f : 1f);
+
+    for (int i = 0; i < reelIndices.Count; i++)
+    {
+      int col = reelIndices[i];
+      if (col < 0 || col >= replicaGoldenReels.Length || replicaGoldenReels[col] == null) continue;
+
+      var rt = replicaGoldenReels[col];
+      float targetHeight = replicaReelHeights[col] > 0f ? replicaReelHeights[col] : rt.sizeDelta.y;
+      replicaReelHeights[col] = targetHeight;
+
+      rt.sizeDelta = new Vector2(rt.sizeDelta.x, 0f);
+      rt.gameObject.SetActive(true);
+      replicaTweens.Add(rt.DOSizeDelta(new Vector2(rt.sizeDelta.x, targetHeight), duration)
+          .SetEase(Ease.OutQuad)
+          .SetDelay(i * stagger));
+    }
+  }
+
+  internal bool HasActiveReplicaTweens()
+  {
+    replicaTweens.RemoveAll(t => t == null || !t.IsActive());
+    return replicaTweens.Count > 0;
+  }
+
+  internal void ResetReplicaReels()
+  {
+    for (int i = replicaTweens.Count - 1; i >= 0; i--) replicaTweens[i]?.Kill();
+    replicaTweens.Clear();
+
+    if (replicaGoldenReels == null) return;
+    if (replicaReelHeights == null || replicaReelHeights.Length != replicaGoldenReels.Length)
+      replicaReelHeights = new float[replicaGoldenReels.Length];
+
+    for (int i = 0; i < replicaGoldenReels.Length; i++)
+    {
+      var rt = replicaGoldenReels[i];
+      if (rt == null) continue;
+      rt.DOKill();
+      if (replicaReelHeights[i] <= 0f) replicaReelHeights[i] = rt.sizeDelta.y;
+      else rt.sizeDelta = new Vector2(rt.sizeDelta.x, replicaReelHeights[i]);
+      if (rt.gameObject.activeSelf) rt.gameObject.SetActive(false);
+    }
   }
 
   #endregion
@@ -1240,12 +1428,15 @@ public class SlotView : MonoBehaviour
   }
 
   private bool HasGoldenScatterWin => CountTotalGoldenCats() >= 3 ||
-      (gameManager?.lastResult?.scatter != null && gameManager.lastResult.scatter.freeGamesTriggered);
+      (gameManager?.lastResult?.scatter != null && gameManager.lastResult.scatter.freeGamesTriggered) ||
+      (gameManager != null && gameManager.IsFreeSpinTriggeredThisSpin());
 
   private IEnumerator PlayWinPopupOnly(double winAmount, System.Action onComplete)
   {
     if (winPresentationDelay > 0f)
       yield return new WaitForSeconds(winPresentationDelay);
+
+    ResetReplicaReels();
 
     double totalPay = gameManager != null ? gameManager.GetTotalPay() : 0;
 
@@ -1267,14 +1458,10 @@ public class SlotView : MonoBehaviour
 
 private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action onComplete, bool playAllOnce = false)
 {
-    if (playAllOnce && winAnimationLayer != null)
-    {
-      winOverlayHeld = true;
-      SetWinOverlayActive(true);
-    }
-
     if (winPresentationDelay > 0f)
       yield return new WaitForSeconds(winPresentationDelay);
+
+    ResetReplicaReels();
 
   
 
@@ -1284,13 +1471,6 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     {
       if (winLine.positions == null) continue;
       foreach (int flatIndex in winLine.positions) allWinPositions.Add(flatIndex);
-    }
-
-    // Raise the darkening panel once, for the whole presentation. See winOverlayHeld.
-    if (winAnimationLayer != null)
-    {
-      winOverlayHeld = true;
-      SetWinOverlayActive(true);
     }
 
     // ---- WIN POPUP: fades in over stage 1 repeating underneath --------------------------
@@ -1324,6 +1504,11 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     bool isAutoOrFree = gameManager != null && (gameManager.isAutoPlaying || gameManager.isInFreeSpins);
     if (allWinPositions.Count > 0 && (playAllOnce || (isAutoOrFree && !showPopup)))
     {
+      if (winAnimationLayer != null)
+      {
+        winOverlayHeld = true;
+        SetWinOverlayActive(true);
+      }
       StartCoroutine(ShowAndPlayWin(allWinPositions));
       yield return new WaitForSeconds(1.5f);
       LowerAllWinCells();
@@ -1339,13 +1524,26 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
 
     onComplete?.Invoke();
 
+    if (allWinPositions.Count == 0)
+    {
+      ReleaseWinOverlay();
+      winAnimationCoroutine = null;
+      yield break;
+    }
+
+    if (winAnimationLayer != null)
+    {
+      winOverlayHeld = true;
+      SetWinOverlayActive(true);
+    }
+
     float delay = phase2LineDelay > 0f ? phase2LineDelay : 1.2f;
     while (true)
     {
       foreach (var winLine in winLines)
       {
         if (winLine.positions == null || winLine.positions.Count == 0) continue;
-        DrawSingleWinLine(winLine);
+        // DrawSingleWinLine(winLine);
         ShowLinePayoutText(winLine);
 
         yield return StartCoroutine(ShowAndPlayWin(winLine.positions));
@@ -1570,11 +1768,11 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     liftedWinCells.Clear();
   }
 
-  internal void ShowNoWinOverlay()
-  {
-    winOverlayHeld = true;
-    SetWinOverlayActive(true);
-  }
+  // internal void ShowNoWinOverlay()
+  // {
+  //   winOverlayHeld = true;
+  //   SetWinOverlayActive(true);
+  // }
 
   /// <summary>Drop the presentation's claim on the darkening panel and take it down.</summary>
   private void ReleaseWinOverlay()
@@ -1593,8 +1791,8 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
   /// </summary>
   internal void HoldOverlayForFeature()
   {
-    featureOverlayHeld = true;
-    SetWinOverlayActive(true);
+    // Dark overlay is only enabled during winning symbol animations and active Hold & Respin.
+    featureOverlayHeld = false;
     EnforceWinLayerOrder();
   }
 
@@ -1617,7 +1815,11 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     if (wins.Count == 0 && gameManager?.gameConfig != null && gameManager.gameConfig.scatterSymbolId >= 0)
       wins = CollectResultCells(gameManager.gameConfig.scatterSymbolId);
 
-    if (wins.Count == 0) yield break;
+    if (wins.Count == 0)
+    {
+      mysteryConvertedDollarCells.Clear();
+      yield break;
+    }
 
     HoldOverlayForFeature();
     ShowWinCells(wins);
@@ -1625,6 +1827,14 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     AudioManager.Instance?.PlayScatterTrigger();
     for (int i = 0; i < Mathf.Max(1, loops); i++)
       yield return PlayWinPass(wins, loopSpine: false);
+
+    foreach (var (cell, _) in wins)
+      cell?.StopWinAnimation(0f);
+
+    if (mysteryConvertedDollarCells.Count > 0)
+      yield return StartCoroutine(RevertMysteryConvertedDollars(GetMysterySymbolId()));
+
+    LowerAllWinCells();
   }
 
   internal IEnumerator PlayVisibleSymbolsRandomizeAnimation()
@@ -1703,6 +1913,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
   /// </summary>
   internal void SettleSymbolsForFeature()
   {
+    ResetReplicaReels();
     KillWinTweens(stopCoroutine: true, interruptedBySpin: false);
     HoldOverlayForFeature();
   }
@@ -1832,7 +2043,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
   /// </param>
   private void KillWinTweens(bool stopCoroutine = true, bool interruptedBySpin = true)
   {
-    if (payCalculator != null) payCalculator.ResetLines();
+    // if (payCalculator != null) payCalculator.ResetLines();
     foreach (var tween in winTweens) tween?.Kill();
     winTweens.Clear();
 
@@ -1890,36 +2101,38 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
   private void OnDestroy()
   {
     KillAllTweens();
+    mysteryConvertedDollarCells.Clear();
+    ResetReplicaReels();
     KillWinTweens(stopCoroutine: true, interruptedBySpin: false);
     ClearStickyWilds();
     SetHoldLocks(null);
   }
-  private void DrawAllWinLines(List<WinLine> winLines)
-  {
-      if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
-      payCalculator.ResetLines();
-
-      foreach (var winLine in winLines)
-      {
-          if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
-          {
-              List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
-              payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
-          }
-      }
-  }
-
-  private void DrawSingleWinLine(WinLine winLine)
-  {
-      if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
-      payCalculator.ResetLines();
-
-      if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
-      {
-          List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
-          payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
-      }
-  }
+  // private void DrawAllWinLines(List<WinLine> winLines)
+  // {
+  //     if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
+  //     payCalculator.ResetLines();
+  //
+  //     foreach (var winLine in winLines)
+  //     {
+  //         if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
+  //         {
+  //             List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
+  //             payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
+  //         }
+  //     }
+  // }
+  //
+  // private void DrawSingleWinLine(WinLine winLine)
+  // {
+  //     if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
+  //     payCalculator.ResetLines();
+  //
+  //     if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
+  //     {
+  //         List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
+  //         payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
+  //     }
+  // }
 
   #endregion
 }

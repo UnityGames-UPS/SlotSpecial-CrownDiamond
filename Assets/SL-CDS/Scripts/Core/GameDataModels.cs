@@ -338,6 +338,9 @@ public class ServerPayload
   public int respinsRemaining;
   public bool doubleRewardTriggered;
   public List<BonusPosition> allLockedPositions;
+  public bool isFreeSpins;
+  public bool replicaReelsTriggered;
+  public List<int> replicaReelIndices;
 }
 
 [Serializable]
@@ -608,6 +611,8 @@ public class SpinResult
   public List<BonusPosition> holdLocks;
   public int respinsRemaining;
   public bool doubleRewardTriggered;
+  public bool replicaReelsTriggered;
+  public List<int> replicaReelIndices;
 }
 
 [Serializable]
@@ -1127,6 +1132,25 @@ public static class InitDataConverter
       }
     }
 
+    var repCfg = gameConfig?.features?.replicaReels;
+    var repRoot = gameConfig?.replicaReelsConfig;
+    bool replicaEnabled = (repCfg?.enabled ?? repRoot?.enabled ?? false)
+        && (repRoot == null || repRoot.enabled)
+        && (gameConfig?.features?.freeGames == null || gameConfig.features.freeGames.replicaReelsEnabled);
+    bool freeOnly = (repRoot?.freeGamesOnly ?? false)
+        || (repCfg?.availableIn != null && repCfg.availableIn.Count > 0 && !repCfg.availableIn.Contains("BASE_GAME"));
+    int minRep = Math.Max(1, repCfg?.minReels > 0 ? repCfg.minReels : (repRoot?.minReels ?? 2));
+    int maxRep = repCfg?.maxReels > 0 ? repCfg.maxReels : (repRoot?.maxReels > 0 ? repRoot.maxReels : reelCount);
+
+    List<int> resolvedReplicas = null;
+    if (replicaEnabled && resolvedHoldLocks == null && !(payload?.isHoldAndSpin ?? false)
+        && (!freeOnly || isFreeSpin || (payload?.isFreeSpins ?? false))
+        && payload?.replicaReelsTriggered == true && payload.replicaReelIndices != null)
+    {
+      resolvedReplicas = payload.replicaReelIndices.Where(c => c >= 0 && c < reelCount).Distinct().OrderBy(c => c).ToList();
+      if (resolvedReplicas.Count < minRep || resolvedReplicas.Count > maxRep) resolvedReplicas = null;
+    }
+
     // int spinsRemaining = payload != null ? payload.freeSpinsRemaining : 0;
     // bool inFeature = payload?.activeFeature != null && payload.activeFeature.Count > 0;
     var scatterObj = payload?.scatter ?? serverResponse.scatter;
@@ -1184,7 +1208,9 @@ public static class InitDataConverter
       hasServerTotalRoundWin = serverTotalWin.HasValue,
       holdLocks = resolvedHoldLocks,
       respinsRemaining = payload != null ? payload.respinsRemaining : 0,
-      doubleRewardTriggered = doubleRewardActive
+      doubleRewardTriggered = doubleRewardActive,
+      replicaReelsTriggered = resolvedReplicas != null && resolvedReplicas.Count > 0,
+      replicaReelIndices = resolvedReplicas
     };
 
     return result;

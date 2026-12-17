@@ -102,6 +102,7 @@ public class GameManager : MonoBehaviour
     freeSpinsUsed = 0;
     waitingForFreeSpinStart = false;
     slotView?.SetHoldLocks(null);
+    slotView?.ResetReplicaReels();
     uiManager?.SetHoldRespinDisplay(false, animate: false);
     currentRound = null;
     pendingRound = null;
@@ -316,6 +317,8 @@ public class GameManager : MonoBehaviour
     if (slotView != null && lastResult.resultMatrix != null)
     {
       slotView.PopulateResultMatrix(lastResult.resultMatrix);
+      if (lastResult.replicaReelsTriggered)
+        slotView.PlayReplicaReels(lastResult.replicaReelIndices, currentSpinSpeed != SpinSpeed.Normal);
 
       // Coins are stamped in the same beat. Their child sits BELOW the locker, so a coin on
       // a Mystery cell stays hidden until that locker opens; a coin on a plain cell is
@@ -334,7 +337,7 @@ public class GameManager : MonoBehaviour
     //    IsIntroBlocking extends it indefinitely for the FIRST free spin: its reels keep
     //    looping under the black overlay while the per-pig intro popups play, for however
     //    long that takes. The intro's own Stop button clears the flag by way of stopRequested.
-    while ((Time.time < minSpinEndTime || IsFreeSpinIntroHolding) && !stopRequested)
+    while ((Time.time < minSpinEndTime || IsFreeSpinIntroHolding || (slotView != null && slotView.HasActiveReplicaTweens())) && !stopRequested)
     {
       yield return null;
     }
@@ -360,6 +363,20 @@ public class GameManager : MonoBehaviour
 
   private bool IsFreeSpinIntroHolding =>
       freeSpinPresenter != null && freeSpinPresenter.IsIntroBlocking;
+
+  internal bool IsFreeSpinTriggeredThisSpin()
+  {
+    if (pendingRound != null) return true;
+    if (gameConfig?.features?.freeGames != null && !gameConfig.features.freeGames.enabled) return false;
+    if (!isInFreeSpins || isInHoldAndRespin || lastResult == null || lastResult.holdLocks != null) return false;
+    if (lastResult.scatter != null && lastResult.scatter.freeGamesTriggered && lastResult.scatter.spinsAwarded > 0) return true;
+    if (currentRound != null)
+    {
+      int nextTotal = Mathf.Max(currentRound.totalSpins, currentRound.spinsUsed + 1 + Mathf.Max(0, lastResult.serverSpinsRemaining));
+      if (nextTotal > currentRound.totalSpins) return true;
+    }
+    return false;
+  }
 
   private void LatchFreeSpinTrigger()
   {
@@ -467,7 +484,6 @@ public class GameManager : MonoBehaviour
     }
     else
     {
-      if (!pendingTreasureHunt && !isInHoldAndRespin && !holdAndRespinJustEnded) slotView?.ShowNoWinOverlay();
       OnWinAnimationComplete();
     }
   }
@@ -984,6 +1000,7 @@ public class GameManager : MonoBehaviour
 
     isInHoldAndRespin = false;
     slotView?.SetHoldLocks(null);
+    slotView?.ResetReplicaReels();
     uiManager?.SetHoldRespinDisplay(false, animate: false);
     currentState = GameState.Idle;
     // Note: The disconnection popup is shown by SocketIOManager.OnSocketDisconnected()
