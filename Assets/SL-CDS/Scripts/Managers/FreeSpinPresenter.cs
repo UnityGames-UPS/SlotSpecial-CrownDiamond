@@ -328,7 +328,7 @@ internal class FreeSpinPresenter : MonoBehaviour
     SetStartButtons(visible: true, interactable: false);
     SetActive(triggeredPopup, true);
     Debug.Log($"[FreeSpins] ShowTriggeredPopup activated! popup.activeInHierarchy={triggeredPopup.activeInHierarchy}");
-    // AudioManager.Instance?.PlayFreeSpinRewarded();
+    AudioManager.Instance?.PlayFreeSpinRewarded();
     yield return StartCoroutine(AnimatePopup(triggeredPopupGroup, triggeredPopupRect, show: true, duration: 0.4f));
 
     SetOkButton(true);
@@ -392,7 +392,7 @@ internal class FreeSpinPresenter : MonoBehaviour
     {
       startRequested = true;
       AudioManager.Instance?.PlayButton();
-      AudioManager.Instance?.PlayFreeSpinRewarded();
+      // AudioManager.Instance?.PlayFreeSpinRewarded();
     }
   }
 

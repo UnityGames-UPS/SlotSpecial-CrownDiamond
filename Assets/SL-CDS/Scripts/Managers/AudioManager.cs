@@ -30,6 +30,10 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip clipReelAnticipation;
     [SerializeField] private AudioClip clipReelStop;
     [SerializeField] private AudioClip clipScatterTrigger;
+    [SerializeField] private AudioClip clipMysteryFlip;
+    [SerializeField] private AudioClip clipHoldAndRespinTrigger;
+    [SerializeField] private AudioClip clipReplicaReelsReveal;
+    [SerializeField] private AudioClip clipGoldenDollarLand;
 
     [Header("Fades")]
     [SerializeField] private float musicCrossfadeDuration = 1f;
@@ -290,6 +294,10 @@ public class AudioManager : MonoBehaviour
     internal void PlayCongratulations()           => PlaySfx(clipCongratulations);
     internal void PlayFreeSpinRewarded()          => PlaySfx(clipFreeSpinRewarded);
     internal void PlayReelStop()                  => PlaySfx(clipReelStop, reelStopFadeInDuration, reelStopStartOffset);
+    internal void PlayMysteryFlip()               => PlaySfx(clipMysteryFlip);
+    internal void PlayHoldAndRespinTrigger()      => PlaySfx(clipHoldAndRespinTrigger);
+    internal void PlayReplicaReelsReveal()        => PlaySfx(clipReplicaReelsReveal);
+    internal void PlayGoldenDollarLand()          => PlaySfx(clipGoldenDollarLand);
 
     /// <summary>NormalWin for the lowest tier, BigWins for every tier above it.</summary>
     internal void PlayWin(bool bigWin)

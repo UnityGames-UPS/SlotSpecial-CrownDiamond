@@ -136,15 +136,13 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TMP_Text totalLineCountTextPortrait;
 
     [Header("Game Rules Symbol Paytable Texts")]
-    [SerializeField] private TMP_Text redCatPayText;
-    [SerializeField] private TMP_Text purpleCatPayText;
-    [SerializeField] private TMP_Text blueCatPayText;
-    [SerializeField] private TMP_Text greenCatPayText;
-    [SerializeField] private TMP_Text catPaintingPayText;
-    [SerializeField] private TMP_Text crownPayText;
-    [SerializeField] private TMP_Text pocketWatchPayText;
-    [SerializeField] private TMP_Text necklacePayText;
-    [SerializeField] private TMP_Text ringPayText;
+    [SerializeField] private TMP_Text diamondPayText;
+    [SerializeField] private TMP_Text blueSevenPayText;
+    [SerializeField] private TMP_Text redSevenPayText;
+    [SerializeField] private TMP_Text greenSevenPayText;
+    [SerializeField] private TMP_Text tripleBarPayText;
+    [SerializeField] private TMP_Text doubleBarPayText;
+    [SerializeField] private TMP_Text singleBarPayText;
     [Header("Free Spin Count Display - Game Screen")]
     [Tooltip("The FreeSpinDisplay panel. Shown for the whole round, from the trigger popup " +
              "closing to the outro finishing.\n\n" +
@@ -249,15 +247,15 @@ public class UIManager : MonoBehaviour
     private int currentHoldRespinsRemaining = 0;
     private bool isHoldRespinDisplayShown = false;
 
-    private static readonly Vector2 FreeSpinDisplayPortraitPos = new Vector2(48f, -525f);
-    private Vector2 freeSpinDisplayLandscapePos;
+    private static readonly Vector2 FreeSpinDisplayPortraitPos = new Vector2(59f, 626f);
+    private static readonly Vector3 FreeSpinDisplayPortraitScale = new Vector3(1.5f, 1.5f, 1.5f);
+    private static readonly Vector2 FreeSpinDisplayLandscapePos = new Vector2(845.5f, 255f);
+    private static readonly Vector3 FreeSpinDisplayLandscapeScale = Vector3.one;
 
     private void Awake()
     {
         // All four backgrounds are active in the scene; settle on base/landscape until
         // OrientationChange.Start reports the real orientation.
-        if (freeSpinDisplayRoot != null && freeSpinDisplayRoot.transform is RectTransform fsRect)
-            freeSpinDisplayLandscapePos = fsRect.anchoredPosition;
         ApplyBackgroundVisibility();
 
         if (jsFunctCalls != null)
@@ -1263,10 +1261,22 @@ public class UIManager : MonoBehaviour
     {
         totalFreeSpinsAwarded = totalSpins;
 
+        var oc = GetOrientationChange();
+        if (oc != null)
+            isPortraitLayout = oc.CurrentMode == OrientationChange.OrientationMode.MobilePortrait;
+        ApplyFreeSpinDisplayLayout();
         if (freeSpinDisplayRoot) freeSpinDisplayRoot.SetActive(true);
 
         UpdateFreeSpinCount(0, totalSpins);
         UpdateWinDisplay(gameManager?.currentRound != null ? gameManager.currentRound.accumulatedWin : 0);
+    }
+
+    private void ApplyFreeSpinDisplayLayout()
+    {
+        if (freeSpinDisplayRoot == null || !(freeSpinDisplayRoot.transform is RectTransform fsRect)) return;
+
+        fsRect.anchoredPosition = isPortraitLayout ? FreeSpinDisplayPortraitPos : FreeSpinDisplayLandscapePos;
+        fsRect.localScale = isPortraitLayout ? FreeSpinDisplayPortraitScale : FreeSpinDisplayLandscapeScale;
     }
 
     internal void HideFreeSpinDisplay()
@@ -1291,6 +1301,7 @@ public class UIManager : MonoBehaviour
             spinRemaining.transform.localScale = animate ? Vector3.zero : Vector3.one;
             spinRemaining.SetActive(true);
             if (animate) spinRemaining.transform.DOScale(Vector3.one, 0.3f).SetEase(Ease.OutBack);
+            AudioManager.Instance?.PlayHoldAndRespinTrigger();
         }
         else
         {
@@ -1381,8 +1392,7 @@ public class UIManager : MonoBehaviour
         if (baseBackgroundPortrait != baseBackground) SetBackgroundShown(baseBackgroundPortrait, !showFreeSpinBg && isPortraitLayout);
         SetBackgroundShown(freeSpinBackground, showFreeSpinBg && !isPortraitLayout);
         SetBackgroundShown(freeSpinBackgroundPortrait, showFreeSpinBg && isPortraitLayout);
-        if (freeSpinDisplayRoot != null && freeSpinDisplayRoot.transform is RectTransform fsRect)
-            fsRect.anchoredPosition = isPortraitLayout ? FreeSpinDisplayPortraitPos : freeSpinDisplayLandscapePos;
+        ApplyFreeSpinDisplayLayout();
     }
 
     private static void SetBackgroundShown(CanvasGroup group, bool shown)
@@ -1654,15 +1664,13 @@ public class UIManager : MonoBehaviour
             totalLineCountTextPortrait.text = payLineCount;
         }
 
-        UpdatePaytable(redCatPayText, 3);
-        UpdatePaytable(purpleCatPayText, 4);
-        UpdatePaytable(blueCatPayText, 5);
-        UpdatePaytable(greenCatPayText, 6);
-        UpdatePaytable(catPaintingPayText, 7);
-        UpdatePaytable(crownPayText, 8);
-        UpdatePaytable(pocketWatchPayText, 9);
-        UpdatePaytable(necklacePayText, 10);
-        UpdatePaytable(ringPayText, 11);
+        UpdatePaytable(diamondPayText, 0);
+        UpdatePaytable(blueSevenPayText, 1);
+        UpdatePaytable(redSevenPayText, 2);
+        UpdatePaytable(greenSevenPayText, 3);
+        UpdatePaytable(tripleBarPayText, 4);
+        UpdatePaytable(doubleBarPayText, 5);
+        UpdatePaytable(singleBarPayText, 6);
     }
 
     private void UpdatePaytable(TMP_Text text, int symbolId)
@@ -1671,8 +1679,10 @@ public class UIManager : MonoBehaviour
         var symbol = gameManager.gameConfig.symbols.Find(s => s.id == symbolId);
         if (symbol?.multipliers == null) return;
 
-        double totalBet = gameManager != null ? gameManager.GetTotalPay() : 1.0;
-        if (totalBet <= 0) totalBet = 1.0;
+        var bets = gameManager.gameConfig.availableBets;
+        double currentBet = (bets != null && gameManager.currentBetIndex >= 0 && gameManager.currentBetIndex < bets.Count)
+            ? bets[gameManager.currentBetIndex]
+            : 1.0;
 
         string result = "";
         for (int i = 0; i < symbol.multipliers.Count; i++)
@@ -1681,9 +1691,8 @@ public class UIManager : MonoBehaviour
                 ? symbol.matchCounts[i]
                 : 5 - i;
 
-            // double payout = symbol.multipliers[i] * totalBet;
-            // double payout = symbol.multipliers[i] * totalBet;
-            result += $"{matchCount}    {symbol.multipliers[i]}\n";
+            double payout = symbol.multipliers[i] * currentBet;
+            result += $"{matchCount}    {FormatAmount(payout)}\n";
         }
         text.text = result.TrimEnd();
     }

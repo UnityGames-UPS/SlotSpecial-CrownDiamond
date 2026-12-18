@@ -126,6 +126,9 @@ public class SlotView : MonoBehaviour
   [SerializeField] private RectTransform[] replicaGoldenReels;
   [SerializeField] private float replicaRevealDuration = 0.45f;
   [SerializeField] private float replicaRevealStagger = 0.15f;
+
+  [Header("Golden Dollar")]
+  [SerializeField] private int goldenDollarSymbolId = 7;
   private float[] replicaReelHeights;
   private readonly List<Tween> replicaTweens = new List<Tween>();
 
@@ -816,6 +819,7 @@ public class SlotView : MonoBehaviour
 
     float stagger = turbo ? turboStopStagger : reelStopStagger;
     bool playedStopOnce = false;
+    bool playedDollarStopOnce = false;
     int landedGoldenCats = 0;
     int landedBonusSymbols = 0;
     bool anticipationActive = false;
@@ -842,7 +846,9 @@ public class SlotView : MonoBehaviour
         }
       }
 
-      StopColumn(col);
+      bool playDollarSfx = HasGoldenDollarInColumn(col) && (!immediate || !playedDollarStopOnce);
+      if (playDollarSfx && immediate) playedDollarStopOnce = true;
+      StopColumn(col, playDollarSfx);
 
       landedBonusSymbols += CountBonusInColumn(col);
       landedGoldenCats += (gameManager?.gameConfig?.scatterSymbolId >= 0) ? CountGoldenCatsInColumn(col) : 0;
@@ -885,8 +891,9 @@ public class SlotView : MonoBehaviour
     var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
     if (mysteryCfg != null && mysteryCfg.enabled)
     {
+      bool mysterySfxScheduled = false;
       for (int col = 0; col < count; col++)
-        if (spinningColumns.Contains(col)) TransformMysteryInColumn(col);
+        if (spinningColumns.Contains(col)) TransformMysteryInColumn(col, ref mysterySfxScheduled);
 
       while (HasActiveMysteryTweens()) yield return null;
 
@@ -908,7 +915,7 @@ public class SlotView : MonoBehaviour
     onComplete?.Invoke();
   }
 
-  private void StopColumn(int col)
+  private void StopColumn(int col, bool playDollarSfx)
   {
     RectTransform reel = reelTransforms[col];
     if (reel == null) return;
@@ -920,10 +927,65 @@ public class SlotView : MonoBehaviour
 
     reelTweens[col] = reel
         .DOLocalMoveY(restY, DurationFor(spinTopY, restY))
-        .SetEase(Ease.OutBack, stopOvershoot);
+        .SetEase(Ease.OutBack, stopOvershoot)
+        .OnComplete(() => OnColumnStopped(col, playDollarSfx));
   }
 
-  private void TransformMysteryInColumn(int col)
+  private bool HasGoldenDollarInColumn(int col)
+  {
+    for (int row = 0; row < RowCount; row++)
+    {
+      var cell = ResultCell(col, row);
+      if (cell != null && !lockedHoldCells.ContainsKey(cell) && cell.SymbolId == goldenDollarSymbolId)
+        return true;
+    }
+    return false;
+  }
+
+  private void OnColumnStopped(int col, bool playDollarSfx)
+  {
+    var dollarCells = new List<SlotSymbolView>();
+    for (int row = 0; row < RowCount; row++)
+    {
+      var cell = ResultCell(col, row);
+      if (cell == null || lockedHoldCells.ContainsKey(cell)) continue;
+      if (cell.SymbolId == goldenDollarSymbolId)
+        dollarCells.Add(cell);
+    }
+
+    if (dollarCells.Count == 0) return;
+
+    if (playDollarSfx)
+      AudioManager.Instance?.PlayGoldenDollarLand();
+
+    PlaySymbolAnimationOnce(dollarCells, goldenDollarSymbolId);
+  }
+
+  private void PlaySymbolAnimationOnce(List<SlotSymbolView> cells, int symbolId)
+  {
+    if (cells == null || cells.Count == 0) return;
+    if (winAnimById == null) BuildWinAnimLookup();
+    if (!winAnimById.TryGetValue(symbolId, out var anim) || anim == null) return;
+
+    var staged = new List<SlotSymbolView>(cells.Count);
+    foreach (var cell in cells)
+    {
+      if (cell == null) continue;
+      SlotSymbolView capturedCell = cell;
+      System.Action onFinished = () => { if (capturedCell != null) capturedCell.StopWinAnimation(0f); };
+
+      bool didStage = anim.useSpine
+          ? cell.StageSpineAnimation(anim.spineAnimation, anim.spineSkin, onFinished, loop: false)
+          : cell.StageFrameAnimation(anim.frames, anim.animationSpeed, onFinished, loop: false);
+
+      if (didStage) staged.Add(cell);
+    }
+
+    foreach (var cell in staged)
+      cell.StartStagedAnimation();
+  }
+
+  private void TransformMysteryInColumn(int col, ref bool mysterySfxScheduled)
   {
     var mysteryCfg = gameManager?.gameConfig?.features?.mystery;
     if (mysteryCfg == null || !mysteryCfg.enabled) return;
@@ -956,21 +1018,24 @@ public class SlotView : MonoBehaviour
       int resolvedId = targetSymbolId;
       int captureCol = col;
       int captureRow = row;
+      bool playFlipSfx = !mysterySfxScheduled;
+      mysterySfxScheduled = true;
       TweenCellSymbolTransform(cell, resolvedId, initialDelay: 0.2f, onApplied: () =>
       {
         if (bonusId >= 0 && resolvedId == bonusId)
           mysteryConvertedDollarCells.Add((cell, captureCol, captureRow));
-      });
+      }, playMysteryFlipSfx: playFlipSfx);
     }
   }
 
-  private void TweenCellSymbolTransform(SlotSymbolView cell, int targetSymbolId, float initialDelay = 0.2f, System.Action onApplied = null)
+  private void TweenCellSymbolTransform(SlotSymbolView cell, int targetSymbolId, float initialDelay = 0.2f, System.Action onApplied = null, bool playMysteryFlipSfx = false)
   {
     if (cell == null) return;
     cell.transform.DOKill();
     cell.transform.localScale = Vector3.one;
     Sequence seq = DOTween.Sequence();
     if (initialDelay > 0f) seq.AppendInterval(initialDelay);
+    if (playMysteryFlipSfx) seq.AppendCallback(() => AudioManager.Instance?.PlayMysteryFlip());
     seq.Append(cell.transform.DOScale(Vector3.zero, 0.30f).SetEase(Ease.InBack));
     seq.AppendCallback(() =>
     {
@@ -1343,6 +1408,9 @@ public class SlotView : MonoBehaviour
           .SetEase(Ease.OutQuad)
           .SetDelay(i * stagger));
     }
+
+    if (replicaTweens.Count > 0)
+      AudioManager.Instance?.PlayReplicaReelsReveal();
   }
 
   internal bool HasActiveReplicaTweens()

@@ -2259,6 +2259,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (2)
@@ -4160,6 +4172,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (7)
@@ -4609,6 +4633,8 @@ RectTransform:
   - {fileID: 248405210}
   - {fileID: 414233839}
   - {fileID: 1789681017}
+  - {fileID: 186204101}
+  - {fileID: 1797320895}
   m_Father: {fileID: 1375336465}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -5421,6 +5447,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 185208746}
   m_CullTransparentMesh: 0
+--- !u!1 &186204100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 186204101}
+  - component: {fileID: 186204103}
+  - component: {fileID: 186204102}
+  m_Layer: 5
+  m_Name: MegaWinText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &186204101
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186204100}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 168822826}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 5, y: -192}
+  m_SizeDelta: {x: 590.611, y: 97.316}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &186204102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186204100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: <sprite=2><sprite=10><sprite=0><sprite=0>
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 100
+  m_fontSizeBase: 100
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 9.54
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &186204103
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186204100}
+  m_CullTransparentMesh: 1
 --- !u!1 &187826411
 GameObject:
   m_ObjectHideFlags: 0
@@ -7027,6 +7190,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -9188,6 +9363,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (5)
@@ -10814,6 +11001,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (11)
@@ -11892,6 +12091,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (9)
@@ -12035,6 +12246,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -13229,7 +13452,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -9, y: -66}
+  m_AnchoredPosition: {x: -9, y: -68}
   m_SizeDelta: {x: 354.3, y: 214.6335}
   m_Pivot: {x: 0.50954056, y: 0.4670935}
 --- !u!114 &414233840
@@ -13252,7 +13475,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  skeletonDataAsset: {fileID: 11400000, guid: 15e4382fa11c0474ab1712719b7881f4, type: 2}
+  skeletonDataAsset: {fileID: 11400000, guid: 21c75e47797af64489d9a71fbb27b452, type: 2}
   additiveMaterial: {fileID: 2100000, guid: 2e8245019faeb8c43b75f9ca3ac8ee34, type: 2}
   multiplyMaterial: {fileID: 2100000, guid: e74a1f8978a7da348a721508d0d58834, type: 2}
   screenMaterial: {fileID: 2100000, guid: bab24c479f34eec45be6ea8595891569, type: 2}
@@ -13261,7 +13484,7 @@ MonoBehaviour:
   initialSkinName: 
   initialFlipX: 0
   initialFlipY: 0
-  startingAnimation: Pop_Up
+  startingAnimation: 
   startingLoop: 0
   timeScale: 1
   freeze: 0
@@ -14151,6 +14374,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (12)
@@ -14600,7 +14835,7 @@ MonoBehaviour:
     m_HighlightedSprite: {fileID: 5636662039547783368, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
     m_PressedSprite: {fileID: 9106232968700164840, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: -7704501798645130750, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
+    m_DisabledSprite: {fileID: 9106232968700164840, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -15760,6 +15995,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (8)
@@ -16637,6 +16884,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (11)
@@ -16956,6 +17215,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -17737,6 +18008,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (1)
@@ -18000,6 +18283,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -19538,6 +19833,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (3)
@@ -20797,6 +21104,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (10)
@@ -21892,6 +22211,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (7)
@@ -22563,6 +22894,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (2)
@@ -22827,6 +23170,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (5)
@@ -23035,6 +23390,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -23507,6 +23874,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (4)
@@ -23650,6 +24029,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -24993,6 +25384,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -27786,6 +28189,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (5)
@@ -28069,6 +28484,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -29644,15 +30071,13 @@ MonoBehaviour:
   guideOpenButtonPortrait: {fileID: 593848524}
   totalLineCountText: {fileID: 731576410}
   totalLineCountTextPortrait: {fileID: 760646805}
-  redCatPayText: {fileID: 2135226868}
-  purpleCatPayText: {fileID: 1006003444}
-  blueCatPayText: {fileID: 1018919266}
-  greenCatPayText: {fileID: 1360269123}
-  catPaintingPayText: {fileID: 1927603884}
-  crownPayText: {fileID: 585399136}
-  pocketWatchPayText: {fileID: 193127455}
-  necklacePayText: {fileID: 0}
-  ringPayText: {fileID: 0}
+  diamondPayText: {fileID: 2135226868}
+  blueSevenPayText: {fileID: 1006003444}
+  redSevenPayText: {fileID: 1018919266}
+  greenSevenPayText: {fileID: 1360269123}
+  tripleBarPayText: {fileID: 1927603884}
+  doubleBarPayText: {fileID: 585399136}
+  singleBarPayText: {fileID: 193127455}
   freeSpinDisplayRoot: {fileID: 995389093}
   currentFSText: {fileID: 434577407}
   totalFSText: {fileID: 0}
@@ -29830,6 +30255,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -30414,6 +30851,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (3)
@@ -30900,6 +31349,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -32095,6 +32556,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (5)
@@ -32440,6 +32913,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -32840,6 +33325,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -34248,6 +34745,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (11)
@@ -35095,6 +35604,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (7)
@@ -35872,6 +36393,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -40339,7 +40872,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f521a04de7f494272a617b2719edd271, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SocketIOManager
-  testToken: a23cbc00855947c299c62a353c354d76
+  testToken: c50a95cd19da498b8ef192fb5d3cdb0f
   gameManager: {fileID: 1206269883}
   uiManager: {fileID: 885496184}
   popupManager: {fileID: 1363796882}
@@ -40355,6 +40888,7 @@ MonoBehaviour:
   - {fileID: 1737149069}
   - {fileID: 1074093670}
   enablePingDebug: 0
+  focusTimeoutEnabled: 0
 --- !u!4 &1236468291
 Transform:
   m_ObjectHideFlags: 0
@@ -40493,6 +41027,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -40683,6 +41229,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -40965,6 +41523,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -41713,6 +42283,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -43271,18 +43853,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cf86e1b5809542588c56455630e16be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  clipBg: {fileID: 8300000, guid: c4521bfb18f43084c88dd86ea607aa25, type: 3}
-  clipFreeSpinBg: {fileID: 8300000, guid: 07b3874987187d54dafbb2314d8eb619, type: 3}
+  clipBg: {fileID: 8300000, guid: 2f75d0e5498e372468720e411e14aac7, type: 3}
+  clipFreeSpinBg: {fileID: 8300000, guid: 2f75d0e5498e372468720e411e14aac7, type: 3}
   clipButton: {fileID: 8300000, guid: 95c3f0d3de7274170a24ed1de2bfb4dc, type: 3}
   clipMaxBet: {fileID: 8300000, guid: f2e8b02ca4e5846289424250f9af5356, type: 3}
-  clipNormalWin: {fileID: 8300000, guid: b2ca4f03d370ba4498cc0b7126092714, type: 3}
-  clipBigWins: {fileID: 8300000, guid: 3695a3674f281da409fb5c4bd9fc244f, type: 3}
+  clipNormalWin: {fileID: 8300000, guid: 871fefc24f26062499fbbf4c0b62c4e3, type: 3}
+  clipBigWins: {fileID: 8300000, guid: 5c729ce675e655e4686c5625366d19f0, type: 3}
   clipCongratulations: {fileID: 8300000, guid: 07769fedeae43164b8995e009fdb323f, type: 3}
   clipFreeSpinRewarded: {fileID: 8300000, guid: baeb0d3235567f04ea9ca42dc454a3ac, type: 3}
-  clipReelSpinning: {fileID: 8300000, guid: 48d663fa148be524796b466d136d0492, type: 3}
-  clipReelAnticipation: {fileID: 8300000, guid: 876b40239848d094daff6666e9e2d342, type: 3}
-  clipReelStop: {fileID: 8300000, guid: 7da24a5c738711146b2d9b324550b421, type: 3}
+  clipReelSpinning: {fileID: 8300000, guid: d8b08b30de6844d41978ddaaeb2fcbd1, type: 3}
+  clipReelAnticipation: {fileID: 8300000, guid: 99d1da81c2f15074db0dc5b3e53739fe, type: 3}
+  clipReelStop: {fileID: 8300000, guid: 97d9631099e3dd64ea9fc8b327b7e7c8, type: 3}
   clipScatterTrigger: {fileID: 8300000, guid: b7b09abb94ba7804f9bec1cf434e4317, type: 3}
+  clipMysteryFlip: {fileID: 8300000, guid: af6ae06f37266cc4caa0af167af0a3c3, type: 3}
+  clipHoldAndRespinTrigger: {fileID: 8300000, guid: f99c810a905cb134691a32443571ba53, type: 3}
+  clipReplicaReelsReveal: {fileID: 0}
+  clipGoldenDollarLand: {fileID: 8300000, guid: d420c7788bafe694a84873bed76d07b3, type: 3}
   musicCrossfadeDuration: 1
   sfxFadeInDuration: 0.08
   sfxFadeOutDuration: 0.25
@@ -45721,7 +46307,7 @@ MonoBehaviour:
     m_HighlightedSprite: {fileID: 5636662039547783368, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
     m_PressedSprite: {fileID: 9106232968700164840, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: -7704501798645130750, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
+    m_DisabledSprite: {fileID: 9106232968700164840, guid: e84e46a7c650c481ab1aec9d330b7986, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -47407,6 +47993,7 @@ MonoBehaviour:
   - {fileID: 1631162057}
   replicaRevealDuration: 2
   replicaRevealStagger: 0
+  goldenDollarSymbolId: 7
   symbolInfoCard: {fileID: 2077860160}
   lockOverlays:
   - overlays:
@@ -48718,6 +49305,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (2)
@@ -49271,6 +49870,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -50351,6 +50962,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (4)
@@ -50494,6 +51117,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -51424,6 +52059,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -52575,6 +53222,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (9)
@@ -53324,6 +53983,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -54239,6 +54910,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (9)
@@ -54877,6 +55560,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -56087,6 +56782,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (7)
@@ -56397,6 +57104,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -56727,6 +57446,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -57155,6 +57886,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -57601,12 +58344,12 @@ GameObject:
   - component: {fileID: 1789681019}
   - component: {fileID: 1789681018}
   m_Layer: 5
-  m_Name: WinText
+  m_Name: BigWinText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1789681017
 RectTransform:
   m_ObjectHideFlags: 0
@@ -57623,7 +58366,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 42, y: -290}
+  m_AnchoredPosition: {x: 42, y: -286}
   m_SizeDelta: {x: 590.611, y: 97.316}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1789681018
@@ -57665,7 +58408,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: 98327eca7019e294fbb694055b36f3ee, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -57673,8 +58416,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 110
-  m_fontSizeBase: 110
+  m_fontSize: 100
+  m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -57800,6 +58543,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1789913084}
+  m_CullTransparentMesh: 1
+--- !u!1 &1797320894
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1797320895}
+  - component: {fileID: 1797320897}
+  - component: {fileID: 1797320896}
+  m_Layer: 5
+  m_Name: SuperWinText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1797320895
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1797320894}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 168822826}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 38, y: -242}
+  m_SizeDelta: {x: 590.611, y: 97.316}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1797320896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1797320894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: <sprite=2><sprite=10><sprite=0><sprite=0>
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 100
+  m_fontSizeBase: 100
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 9.54
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1797320897
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1797320894}
   m_CullTransparentMesh: 1
 --- !u!1 &1797906166
 GameObject:
@@ -58093,6 +58973,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (10)
@@ -58236,6 +59128,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -58502,6 +59406,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (10)
@@ -58710,6 +59626,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -59091,6 +60019,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -59644,14 +60584,32 @@ MonoBehaviour:
   fadeInDuration: 0.25
   fadeOutDuration: 0.3
   winTiers:
+  - name: NormalWin
+    minMultiplier: 0
+    holdDuration: 2
+    popupRoot: {fileID: 0}
+    spineGraphic: {fileID: 0}
+    popUpAnimation: 
+    loopAnimation: 
+    endAnimation: 
+    bgAnim: {fileID: 0}
+    bgFrames: []
+    bgAnimSpeed: 8
+    amountText: {fileID: 0}
+    maxDecimals: 3
+    countUp: 0
+    countUpEndsBefore: 1
+    tierImage: {fileID: 0}
+    tierSprite: {fileID: 0}
+    pulseGroup: {fileID: 0}
   - name: BigWin
     minMultiplier: 4
     holdDuration: 5
     popupRoot: {fileID: 168822825}
     spineGraphic: {fileID: 414233840}
-    popUpAnimation: Pop_Up
-    loopAnimation: Loop
-    endAnimation: End
+    popUpAnimation: big_win_in
+    loopAnimation: big_win_loop
+    endAnimation: big_win_out
     bgAnim: {fileID: 0}
     bgFrames: []
     bgAnimSpeed: 8
@@ -59660,7 +60618,43 @@ MonoBehaviour:
     countUp: 1
     countUpEndsBefore: 1
     tierImage: {fileID: 0}
-    tierSprite: {fileID: 21300000, guid: 0071203534ced4cd5be8d97d3ace3d4e, type: 3}
+    tierSprite: {fileID: 0}
+    pulseGroup: {fileID: 0}
+  - name: MegaWin
+    minMultiplier: 7
+    holdDuration: 5
+    popupRoot: {fileID: 168822825}
+    spineGraphic: {fileID: 414233840}
+    popUpAnimation: mega_win_in
+    loopAnimation: mega_win_loop
+    endAnimation: mega_win_out
+    bgAnim: {fileID: 0}
+    bgFrames: []
+    bgAnimSpeed: 8
+    amountText: {fileID: 186204102}
+    maxDecimals: 3
+    countUp: 1
+    countUpEndsBefore: 1
+    tierImage: {fileID: 0}
+    tierSprite: {fileID: 0}
+    pulseGroup: {fileID: 0}
+  - name: SuperWin
+    minMultiplier: 10
+    holdDuration: 5
+    popupRoot: {fileID: 168822825}
+    spineGraphic: {fileID: 414233840}
+    popUpAnimation: super_win_in
+    loopAnimation: super_win_loop
+    endAnimation: super_win_out
+    bgAnim: {fileID: 0}
+    bgFrames: []
+    bgAnimSpeed: 8
+    amountText: {fileID: 1797320896}
+    maxDecimals: 3
+    countUp: 1
+    countUpEndsBefore: 1
+    tierImage: {fileID: 0}
+    tierSprite: {fileID: 0}
     pulseGroup: {fileID: 0}
   countUpMinSteps: 30
   skipButton: {fileID: 0}
@@ -62269,6 +63263,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (11)
@@ -62925,6 +63931,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (1)
@@ -63479,6 +64497,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (2)
@@ -63735,6 +64765,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -64879,6 +65921,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -66168,6 +67222,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (3)
@@ -67035,6 +68101,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon (1)
@@ -67577,6 +68655,18 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 285
       objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
+      objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
       value: SlotIcon
@@ -67720,6 +68810,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -68395,6 +69497,18 @@ PrefabInstance:
     - target: {fileID: 4463135329527815984, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_SizeDelta.y
       value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_spriteAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a781daaa2b2d2da499cacc55cda14d05, type: 2}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5229162403976585753, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
+      propertyPath: m_characterSpacing
+      value: 9.54
       objectReference: {fileID: 0}
     - target: {fileID: 7958940677688419823, guid: 67fb1bfdf4f9a4dd78642735a67c3955, type: 3}
       propertyPath: m_Name
@@ -73887,5 +75001,5 @@ SceneRoots:
   - {fileID: 873413470}
   - {fileID: 1887351003}
   - {fileID: 338623147}
-  - {fileID: 1839151926}
   - {fileID: 639748341}
+  - {fileID: 1839151926}

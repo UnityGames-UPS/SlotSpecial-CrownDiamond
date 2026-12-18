@@ -52,9 +52,9 @@ internal class WinPopupController : MonoBehaviour
     [Header("Spine Animation")]
     [Tooltip("The SkeletonGraphic component for the Big Win animation. If unassigned, automatically found on popupRoot.")]
     [SerializeField]internal SkeletonGraphic spineGraphic;
-    [SerializeField]internal string popUpAnimation = "Pop_Up";
-    [SerializeField]internal string loopAnimation = "Loop";
-    [SerializeField]internal string endAnimation = "End";
+    [SerializeField]internal string popUpAnimation = "big_win_in";
+    [SerializeField]internal string loopAnimation = "big_win_loop";
+    [SerializeField]internal string endAnimation = "big_win_out";
 
     [Header("Background animation")]
     [SerializeField]internal ImageAnimation bgAnim;
@@ -157,6 +157,7 @@ internal class WinPopupController : MonoBehaviour
         if (tier.spineGraphic == null && tier.popupRoot != null)
           tier.spineGraphic = tier.popupRoot.GetComponentInChildren<SkeletonGraphic>(true);
         if (tier.popupRoot != null) tier.popupRoot.SetActive(false);
+        if (tier.amountText != null) tier.amountText.gameObject.SetActive(false);
       }
 
     if (winPanelGroup != null)
@@ -174,11 +175,6 @@ internal class WinPopupController : MonoBehaviour
 
     ValidateWiring();
   }
-  private WinTier GetBigWinTier()
-  {
-    if (winTiers == null || winTiers.Count == 0) return null;
-    return winTiers[0];
-  }
 
   /// <summary>
   /// Report missing references at startup rather than as a popup that quietly does nothing.
@@ -189,28 +185,41 @@ internal class WinPopupController : MonoBehaviour
       Debug.LogError("[WinPopupController] winPanelGroup is unassigned, so the panel can " +
                      "never fade in. Assign the CanvasGroup on WinPanel.", this);
 
-    var tier = GetBigWinTier();
-    if (tier == null)
+    if (winTiers == null || winTiers.Count == 0)
     {
       Debug.LogError("[WinPopupController] winTiers is empty — add a 'BigWin' entry.", this);
       return;
     }
 
-    if (tier.popupRoot == null)
-      Debug.LogError($"[WinPopupController] Big Win tier '{tier.name}' has no popupRoot, so it " +
-                     "will play its audio and its timer but show no panel. Assign the " +
-                     "tier's popup GameObject (e.g. WinPanel/BigWinsPopup).", this);
+    for (int i = 0; i < winTiers.Count; i++)
+    {
+      var tier = winTiers[i];
+      if (tier == null)
+      {
+        Debug.LogError($"[WinPopupController] winTiers[{i}] is empty.", this);
+        continue;
+      }
 
-    if (tier.amountText == null)
-      Debug.LogError($"[WinPopupController] Big Win tier '{tier.name}' has no amountText, so the " +
-                     "win amount will not be displayed.", this);
+      if (tier.popupRoot == null)
+      {
+        if (tier.minMultiplier > 0)
+          Debug.LogError($"[WinPopupController] Tier '{tier.name}' has no popupRoot, so it " +
+                         "will play its audio and its timer but show no panel. Assign the " +
+                         "tier's popup GameObject (e.g. WinPanel/BigWinsPopup).", this);
+        continue;
+      }
 
-    if (tier.countUp && tier.holdDuration <= tier.countUpEndsBefore)
-      Debug.LogWarning($"[WinPopupController] Tier '{tier.name}' has countUp on but a " +
-                       $"holdDuration ({tier.holdDuration}s) at or under its " +
-                       $"countUpEndsBefore ({tier.countUpEndsBefore}s), leaving no time " +
-                       "to count in — the total will appear at once. Raise the hold or " +
-                       "lower countUpEndsBefore.", this);
+      if (tier.amountText == null)
+        Debug.LogError($"[WinPopupController] Tier '{tier.name}' has no amountText, so the " +
+                       "win amount will not be displayed.", this);
+
+      if (tier.countUp && tier.holdDuration <= tier.countUpEndsBefore)
+        Debug.LogWarning($"[WinPopupController] Tier '{tier.name}' has countUp on but a " +
+                         $"holdDuration ({tier.holdDuration}s) at or under its " +
+                         $"countUpEndsBefore ({tier.countUpEndsBefore}s), leaving no time " +
+                         "to count in — the total will appear at once. Raise the hold or " +
+                         "lower countUpEndsBefore.", this);
+    }
   }
 
   /// <summary>
@@ -231,9 +240,15 @@ internal class WinPopupController : MonoBehaviour
   {
     if (!debugHotkeys) return;
 
-    // 1 — play Big Win straight away, with no spin behind it.
+    // 1-4 — play winTiers[0..3] straight away (Normal / Big / Mega / Super), with no spin behind them.
     if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
       DebugPlayTier(0);
+    if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+      DebugPlayTier(1);
+    if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+      DebugPlayTier(2);
+    if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4))
+      DebugPlayTier(3);
 
     // 5 — skip whatever is up, exactly as the on-screen skip button does.
     if (Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Keypad5))
@@ -248,10 +263,23 @@ internal class WinPopupController : MonoBehaviour
       return;
     }
 
-    var tier = GetBigWinTier();
+    if (winTiers == null || index < 0 || index >= winTiers.Count)
+    {
+      Debug.LogError($"[WinPopupController] No tier at index {index} — winTiers holds {winTiers?.Count ?? 0}.", this);
+      return;
+    }
+
+    var tier = winTiers[index];
     if (tier == null)
     {
-      Debug.LogError("[WinPopupController] No BigWin tier configured in winTiers.", this);
+      Debug.LogError($"[WinPopupController] winTiers[{index}] is empty.", this);
+      return;
+    }
+
+    if (tier.popupRoot == null)
+    {
+      Debug.Log($"[WinPopupController] debug: tier '{tier.name}' has no popupRoot — playing NormalWin audio.", this);
+      AudioManager.Instance?.PlayNormalWin();
       return;
     }
 
@@ -276,16 +304,13 @@ internal class WinPopupController : MonoBehaviour
 #endif
 
   /// <summary>
-  /// Whether this round earns a Big Win popup.
+  /// Whether this round clears a tier with a popup UI (non-popup NormalWin falls back to reel audio).
   /// </summary>
   internal bool ShouldShow(double winAmount, double totalPay)
   {
     if (winAmount <= 0) return false;
-    var tier = GetBigWinTier();
-    if (tier == null) return false;
-
-    double multiplier = totalPay > 0 ? winAmount / totalPay : 0;
-    return multiplier >= tier.minMultiplier;
+    var tier = SelectTier(winAmount, totalPay);
+    return tier != null && tier.popupRoot != null;
   }
 
   /// <summary>
@@ -295,7 +320,7 @@ internal class WinPopupController : MonoBehaviour
   internal void Show(double winAmount, double totalPay, Action onClosed)
   {
     var tier = SelectTier(winAmount, totalPay);
-    if (tier == null)
+    if (tier == null || tier.popupRoot == null)
     {
       onClosed?.Invoke();
       return;
@@ -339,7 +364,7 @@ internal class WinPopupController : MonoBehaviour
     activeTier = tier;
     skipRequested = false;
 
-    AudioManager.Instance?.PlayWin(bigWin: true);
+    AudioManager.Instance?.PlayWin(bigWin: tier.minMultiplier > 0);
 
     // The panel itself, before the tier's popup inside it: Awake hides the popup by
     // deactivating it, but the shared WinPanel may also be switched off in the scene, and a
@@ -407,6 +432,7 @@ internal class WinPopupController : MonoBehaviour
         ? CountUpDecimals(winAmount, tier.maxDecimals)
         : SpriteNumberFormatter.DecimalsUsed(winAmount, tier.maxDecimals);
 
+    if (tier.amountText != null) tier.amountText.gameObject.SetActive(true);
     SpriteNumberFormatter.ApplyFixed(tier.amountText, countUpDuration > 0f ? 0d : winAmount,
                                      decimals);
 
@@ -497,21 +523,22 @@ internal class WinPopupController : MonoBehaviour
   }
 
   /// <summary>
-  /// Selects the single Big Win tier if multiplier qualifies.
+  /// Selects the highest tier whose minMultiplier the round clears.
   /// </summary>
   private WinTier SelectTier(double winAmount, double totalPay)
   {
-    if (winAmount <= 0) return null;
-    var tier = GetBigWinTier();
-    if (tier == null) return null;
+    if (winTiers == null || winAmount <= 0) return null;
 
     double multiplier = totalPay > 0 ? winAmount / totalPay : 0;
-    return multiplier >= tier.minMultiplier ? tier : null;
-  }
 
-  private WinTier LowestTier()
-  {
-    return GetBigWinTier();
+    WinTier best = null;
+    foreach (var tier in winTiers)
+    {
+      if (tier == null || multiplier < tier.minMultiplier) continue;
+      if (best == null || tier.minMultiplier >= best.minMultiplier) best = tier;
+    }
+
+    return best;
   }
 
   private void StartBackgroundAnimation(WinTier tier)
@@ -583,6 +610,7 @@ internal class WinPopupController : MonoBehaviour
       activeTier.pulseGroup?.Stop(instant);
 
       SpriteNumberFormatter.Clear(activeTier.amountText);
+      if (activeTier.amountText != null) activeTier.amountText.gameObject.SetActive(false);
       if (activeTier.popupRoot != null) activeTier.popupRoot.SetActive(false);
       activeTier = null;
     }

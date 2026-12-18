@@ -55,6 +55,8 @@ public class GameManager : MonoBehaviour
   private bool pendingTreasureHunt;
   private TreasureHuntData pendingHuntData;
   public bool HasPendingTreasureHunt => pendingTreasureHunt;
+  private int previousHoldLockCount;
+  private int previousHoldRespinsRemaining;
 
   private BonusResultData _pendingBonusResult;
   internal bool HasPendingBonusResult => _pendingBonusResult != null;
@@ -104,6 +106,8 @@ public class GameManager : MonoBehaviour
     slotView?.SetHoldLocks(null);
     slotView?.ResetReplicaReels();
     uiManager?.SetHoldRespinDisplay(false, animate: false);
+    previousHoldLockCount = 0;
+    previousHoldRespinsRemaining = 0;
     currentRound = null;
     pendingRound = null;
     pendingRetriggerSpins = 0;
@@ -423,11 +427,26 @@ public class GameManager : MonoBehaviour
       if (initRespins <= 0) initRespins = gameConfig?.lockConfig?.respinAward ?? 0;
       if (initRespins <= 0 && lastResult != null) initRespins = lastResult.respinsRemaining;
       uiManager?.SetHoldRespinDisplay(true, initRespins);
+      previousHoldLockCount = lastResult?.holdLocks?.Count ?? 0;
+      previousHoldRespinsRemaining = lastResult != null ? lastResult.respinsRemaining : initRespins;
     }
     else if (isInHoldAndRespin)
-      uiManager?.SetHoldRespinDisplay(true, lastResult != null ? lastResult.respinsRemaining : 0);
+    {
+      int newLockCount = lastResult?.holdLocks?.Count ?? 0;
+      int newRespins = lastResult != null ? lastResult.respinsRemaining : 0;
+      bool retriggered = newLockCount > previousHoldLockCount || (newRespins > 0 && newRespins >= previousHoldRespinsRemaining);
+      uiManager?.SetHoldRespinDisplay(true, newRespins);
+      if (retriggered)
+        AudioManager.Instance?.PlayHoldAndRespinTrigger();
+      previousHoldLockCount = newLockCount;
+      previousHoldRespinsRemaining = newRespins;
+    }
     else if (holdAndRespinJustEnded)
+    {
       uiManager?.SetHoldRespinDisplay(false);
+      previousHoldLockCount = 0;
+      previousHoldRespinsRemaining = 0;
+    }
 
     // Fold this free spin into the round total BEFORE the HUD is updated below — the win field
     // reads currentRound.accumulatedWin, so doing it after (as ProcessSpinResult used to) left
@@ -1002,6 +1021,8 @@ public class GameManager : MonoBehaviour
     slotView?.SetHoldLocks(null);
     slotView?.ResetReplicaReels();
     uiManager?.SetHoldRespinDisplay(false, animate: false);
+    previousHoldLockCount = 0;
+    previousHoldRespinsRemaining = 0;
     currentState = GameState.Idle;
     // Note: The disconnection popup is shown by SocketIOManager.OnSocketDisconnected()
     // to avoid duplicates. GameManager only cleans up state here.
