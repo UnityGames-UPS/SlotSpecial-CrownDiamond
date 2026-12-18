@@ -1559,7 +1559,8 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
       AudioManager.Instance?.PlayNormalWin();
     }
 
-    if (HasGoldenScatterWin || (gameManager != null && gameManager.HasPendingTreasureHunt))
+    // if (HasGoldenScatterWin || (gameManager != null && gameManager.HasPendingTreasureHunt))
+    if (HasGoldenScatterWin)
     {
       LowerAllWinCells();
       ReleaseWinOverlay();
@@ -1950,26 +1951,26 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     while (HasActiveMysteryTweens()) yield return null;
   }
 
-  internal IEnumerator PlayBonusTriggerAnimation()
-  {
-    var wins = new List<(SlotSymbolView cell, int symbolId)>();
-    int bonusId = GetBonusSymbolId();
-    if (resultCells != null)
-    {
-      foreach (var col in resultCells)
-        foreach (var cell in col.cells)
-          if (cell != null && cell.SymbolId == bonusId)
-            wins.Add((cell, bonusId));
-    }
-
-    if (wins.Count == 0) yield break;
-
-    HoldOverlayForFeature();
-    ShowWinCells(wins);
-    AudioManager.Instance?.StopWin();
-    AudioManager.Instance?.PlayScatterTrigger();
-    yield return PlayWinPass(wins, loopSpine: true);
-  }
+  // internal IEnumerator PlayBonusTriggerAnimation()
+  // {
+  //   var wins = new List<(SlotSymbolView cell, int symbolId)>();
+  //   int bonusId = GetBonusSymbolId();
+  //   if (resultCells != null)
+  //   {
+  //     foreach (var col in resultCells)
+  //       foreach (var cell in col.cells)
+  //         if (cell != null && cell.SymbolId == bonusId)
+  //           wins.Add((cell, bonusId));
+  //   }
+  //
+  //   if (wins.Count == 0) yield break;
+  //
+  //   HoldOverlayForFeature();
+  //   ShowWinCells(wins);
+  //   AudioManager.Instance?.StopWin();
+  //   AudioManager.Instance?.PlayScatterTrigger();
+  //   yield return PlayWinPass(wins, loopSpine: true);
+  // }
 
   /// <summary>
   /// Stop the win presentation and return every cell to rest, then claim the panel for the

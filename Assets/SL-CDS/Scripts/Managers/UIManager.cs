@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
@@ -570,13 +570,13 @@ public class UIManager : MonoBehaviour
     {
         AudioManager.Instance?.PlaySpinStart();
 
-        if (youWinTreasureHuntPopup != null && youWinTreasureHuntPopup.activeSelf)
-        {
-            ResetSpine(youWinTreasureHuntSpine ? youWinTreasureHuntSpine : youWinTreasureHuntPopup.GetComponentInChildren<SkeletonGraphic>(true));
-            youWinTreasureHuntPopup.SetActive(false);
-            var popupGroup = youWinTreasureHuntPopup.GetComponentInParent<CanvasGroup>();
-            if (popupGroup != null) { popupGroup.alpha = 0f; popupGroup.blocksRaycasts = false; popupGroup.interactable = false; }
-        }
+        // if (youWinTreasureHuntPopup != null && youWinTreasureHuntPopup.activeSelf)
+        // {
+        //     ResetSpine(youWinTreasureHuntSpine ? youWinTreasureHuntSpine : youWinTreasureHuntPopup.GetComponentInChildren<SkeletonGraphic>(true));
+        //     youWinTreasureHuntPopup.SetActive(false);
+        //     var popupGroup = youWinTreasureHuntPopup.GetComponentInParent<CanvasGroup>();
+        //     if (popupGroup != null) { popupGroup.alpha = 0f; popupGroup.blocksRaycasts = false; popupGroup.interactable = false; }
+        // }
 
         if (gameManager.isInFreeSpins)
         {
@@ -1368,7 +1368,7 @@ public class UIManager : MonoBehaviour
     {
         OrientationChange.OnOrientationChanged -= HandleOrientationChanged;
         StopJackpotPortraitLevitation();
-        ResetSpine(youWinTreasureHuntSpine);
+        // ResetSpine(youWinTreasureHuntSpine);
     }
 
     private void HandleOrientationChanged(OrientationChange.OrientationMode mode, int width, int height)
@@ -1810,185 +1810,185 @@ public class UIManager : MonoBehaviour
 
     #region Treasure Hunt Win Popup
 
-    public IEnumerator ShowTreasureHuntWinPopup(double winAmount)
-    {
-        if (youWinTreasureHuntPopup == null)
-        {
-            CreditTreasureHuntWin(winAmount);
-            yield break;
-        }
-
-        var group = youWinTreasureHuntPopup.GetComponentInParent<CanvasGroup>();
-        if (group != null) { group.gameObject.SetActive(true); group.alpha = 1f; group.blocksRaycasts = true; group.interactable = true; }
-
-        int decimals = SpriteNumberFormatter.DecimalsUsed(winAmount, 3);
-        if (youWinTreasureHuntText != null)
-        {
-            youWinTreasureHuntText.transform.DOKill();
-            youWinTreasureHuntText.transform.localScale = Vector3.zero;
-            SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, 0d, decimals, grouping: false);
-        }
-
-        bool collected = false;
-        bool winCredited = false;
-        Tween countTween = null;
-
-        if (youWinCollectButton == null && youWinTreasureHuntPopup != null) youWinCollectButton = youWinTreasureHuntPopup.GetComponentInChildren<Button>(true);
-        if (youWinCollectButton != null)
-        {
-            youWinCollectButton.gameObject.SetActive(false);
-        }
-
-        void TryCreditWin()
-        {
-            if (winCredited) return;
-            winCredited = true;
-            CreditTreasureHuntWin(winAmount);
-        }
-
-        SetButtonActive(spinButton, spinButtonPortrait, false);
-        SetButtonActive(takeButton, takeButtonPortrait, true);
-        SetButtonInteractable(takeButton, takeButtonPortrait, false);
-
-        AudioSource youWinAudioSource = null;
-
-        void OnTakeClicked()
-        {
-            if (collected) return;
-            collected = true;
-            countTween?.Kill();
-            if (youWinAudioSource != null && youWinAudioSource.isPlaying)
-            {
-                DOTween.Kill(youWinAudioSource);
-                youWinAudioSource.Stop();
-            }
-            AudioManager.Instance?.PlayTakeButton();
-
-            if (takeButton != null) takeButton.onClick.RemoveListener(OnTakeClicked);
-            if (takeButtonPortrait != null) takeButtonPortrait.onClick.RemoveListener(OnTakeClicked);
-            SetButtonInteractable(takeButton, takeButtonPortrait, false);
-            SetButtonActive(takeButton, takeButtonPortrait, false);
-
-            RestoreSpinButtonAfterTreasureHuntPopup();
-
-            TryCreditWin();
-        }
-
-        if (takeButton != null)
-        {
-            takeButton.onClick.RemoveAllListeners();
-            takeButton.onClick.AddListener(OnTakeClicked);
-        }
-        if (takeButtonPortrait != null)
-        {
-            takeButtonPortrait.onClick.RemoveAllListeners();
-            takeButtonPortrait.onClick.AddListener(OnTakeClicked);
-        }
-
-        var spine = youWinTreasureHuntSpine ? youWinTreasureHuntSpine : youWinTreasureHuntPopup.GetComponentInChildren<SkeletonGraphic>(true);
-        youWinTreasureHuntPopup.SetActive(true);
-        if (spine != null)
-        {
-            spine.gameObject.SetActive(true);
-            ResetSpine(spine);
-            var entry = spine.AnimationState?.SetAnimation(0, "pop_up", false);
-            if (entry != null) entry.MixDuration = 0f;
-            spine.AnimationState?.AddAnimation(0, "loop", true, 0f);
-            spine.Update(0f);
-            if (youWinTreasureHuntClip != null)
-            {
-                youWinAudioSource = AudioManager.Instance?.PlaySfxClip(youWinTreasureHuntClip);
-            }
-        }
-
-        if (youWinTreasureHuntText != null)
-        {
-            youWinTreasureHuntText.transform.DOScale(Vector3.one, 0.35f).SetEase(Ease.OutBack);
-        }
-
-        countTween = DOVirtual.Float(0f, (float)winAmount, 1.5f, v =>
-        {
-            if (youWinTreasureHuntText != null)
-                SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, v, decimals, grouping: false);
-        }).SetEase(Ease.Linear);
-
-        if (treasureHuntTakeButtonDelay > 0f)
-            yield return new WaitForSeconds(treasureHuntTakeButtonDelay);
-
-        if (!collected)
-            SetButtonInteractable(takeButton, takeButtonPortrait, true);
-
-        yield return new WaitUntil(() => collected || countTween == null || !countTween.IsActive());
-
-        if (youWinTreasureHuntText != null)
-            SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, winAmount, decimals, grouping: false);
-
-        yield return new WaitUntil(() => collected || (takeButton == null && takeButtonPortrait == null));
-
-        if (takeButton != null) takeButton.onClick.RemoveListener(OnTakeClicked);
-        if (takeButtonPortrait != null) takeButtonPortrait.onClick.RemoveListener(OnTakeClicked);
-        SetButtonInteractable(takeButton, takeButtonPortrait, false);
-        SetButtonActive(takeButton, takeButtonPortrait, false);
-
-        RestoreSpinButtonAfterTreasureHuntPopup();
-
-        if (spine != null && spine.IsValid)
-        {
-            spine.AnimationState?.SetAnimation(0, "End", false);
-        }
-
-        if (youWinTreasureHuntText != null)
-        {
-            youWinTreasureHuntText.transform.DOKill();
-            youWinTreasureHuntText.transform.DOScale(Vector3.zero, 0.12f).SetEase(Ease.InBack);
-        }
-
-        yield return new WaitForSeconds(0.12f);
-
-        ResetSpine(spine);
-
-        AudioManager.Instance?.PlayPopupClose();
-        AudioManager.Instance?.StopWin();
-        TryCreditWin();
-
-        if (youWinTreasureHuntText != null)
-        {
-            youWinTreasureHuntText.transform.DOKill();
-            youWinTreasureHuntText.transform.localScale = Vector3.one;
-            SpriteNumberFormatter.Clear(youWinTreasureHuntText);
-        }
-
-        youWinTreasureHuntPopup.SetActive(false);
-        if (group != null) { group.alpha = 0f; group.blocksRaycasts = false; group.interactable = false; }
-
-        RestoreSpinButtonAfterTreasureHuntPopup();
-    }
-
-    private void RestoreSpinButtonAfterTreasureHuntPopup()
-    {
-        if (gameManager == null || !gameManager.IsSpinning())
-        {
-            SetButtonActive(spinButton, spinButtonPortrait, true);
-            SetButtonInteractable(spinButton, spinButtonPortrait, gameManager == null || !gameManager.isInFreeSpins);
-        }
-    }
-
-    private void ResetSpine(SkeletonGraphic spine)
-    {
-        if (spine == null) return;
-        if (!spine.IsValid) spine.Initialize(true);
-        spine.freeze = false;
-        spine.timeScale = 1f;
-        spine.AnimationState?.ClearTracks();
-        spine.Skeleton?.SetToSetupPose();
-        spine.Update(0f);
-    }
-
-    private void CreditTreasureHuntWin(double amount)
-    {
-        // server already applied the bonus win to player.balance in bonusResult, so just refresh the display text
-        UpdateBalanceDisplay(force: gameManager == null || !gameManager.isInFreeSpins);
-    }
+//     public IEnumerator ShowTreasureHuntWinPopup(double winAmount)
+//     {
+//         if (youWinTreasureHuntPopup == null)
+//         {
+//             CreditTreasureHuntWin(winAmount);
+//             yield break;
+//         }
+//
+//         var group = youWinTreasureHuntPopup.GetComponentInParent<CanvasGroup>();
+//         if (group != null) { group.gameObject.SetActive(true); group.alpha = 1f; group.blocksRaycasts = true; group.interactable = true; }
+//
+//         int decimals = SpriteNumberFormatter.DecimalsUsed(winAmount, 3);
+//         if (youWinTreasureHuntText != null)
+//         {
+//             youWinTreasureHuntText.transform.DOKill();
+//             youWinTreasureHuntText.transform.localScale = Vector3.zero;
+//             SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, 0d, decimals, grouping: false);
+//         }
+//
+//         bool collected = false;
+//         bool winCredited = false;
+//         Tween countTween = null;
+//
+//         if (youWinCollectButton == null && youWinTreasureHuntPopup != null) youWinCollectButton = youWinTreasureHuntPopup.GetComponentInChildren<Button>(true);
+//         if (youWinCollectButton != null)
+//         {
+//             youWinCollectButton.gameObject.SetActive(false);
+//         }
+//
+//         void TryCreditWin()
+//         {
+//             if (winCredited) return;
+//             winCredited = true;
+//             CreditTreasureHuntWin(winAmount);
+//         }
+//
+//         SetButtonActive(spinButton, spinButtonPortrait, false);
+//         SetButtonActive(takeButton, takeButtonPortrait, true);
+//         SetButtonInteractable(takeButton, takeButtonPortrait, false);
+//
+//         AudioSource youWinAudioSource = null;
+//
+//         void OnTakeClicked()
+//         {
+//             if (collected) return;
+//             collected = true;
+//             countTween?.Kill();
+//             if (youWinAudioSource != null && youWinAudioSource.isPlaying)
+//             {
+//                 DOTween.Kill(youWinAudioSource);
+//                 youWinAudioSource.Stop();
+//             }
+//             AudioManager.Instance?.PlayTakeButton();
+//
+//             if (takeButton != null) takeButton.onClick.RemoveListener(OnTakeClicked);
+//             if (takeButtonPortrait != null) takeButtonPortrait.onClick.RemoveListener(OnTakeClicked);
+//             SetButtonInteractable(takeButton, takeButtonPortrait, false);
+//             SetButtonActive(takeButton, takeButtonPortrait, false);
+//
+//             RestoreSpinButtonAfterTreasureHuntPopup();
+//
+//             TryCreditWin();
+//         }
+//
+//         if (takeButton != null)
+//         {
+//             takeButton.onClick.RemoveAllListeners();
+//             takeButton.onClick.AddListener(OnTakeClicked);
+//         }
+//         if (takeButtonPortrait != null)
+//         {
+//             takeButtonPortrait.onClick.RemoveAllListeners();
+//             takeButtonPortrait.onClick.AddListener(OnTakeClicked);
+//         }
+//
+//         var spine = youWinTreasureHuntSpine ? youWinTreasureHuntSpine : youWinTreasureHuntPopup.GetComponentInChildren<SkeletonGraphic>(true);
+//         youWinTreasureHuntPopup.SetActive(true);
+//         if (spine != null)
+//         {
+//             spine.gameObject.SetActive(true);
+//             ResetSpine(spine);
+//             var entry = spine.AnimationState?.SetAnimation(0, "pop_up", false);
+//             if (entry != null) entry.MixDuration = 0f;
+//             spine.AnimationState?.AddAnimation(0, "loop", true, 0f);
+//             spine.Update(0f);
+//             if (youWinTreasureHuntClip != null)
+//             {
+//                 youWinAudioSource = AudioManager.Instance?.PlaySfxClip(youWinTreasureHuntClip);
+//             }
+//         }
+//
+//         if (youWinTreasureHuntText != null)
+//         {
+//             youWinTreasureHuntText.transform.DOScale(Vector3.one, 0.35f).SetEase(Ease.OutBack);
+//         }
+//
+//         countTween = DOVirtual.Float(0f, (float)winAmount, 1.5f, v =>
+//         {
+//             if (youWinTreasureHuntText != null)
+//                 SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, v, decimals, grouping: false);
+//         }).SetEase(Ease.Linear);
+//
+//         if (treasureHuntTakeButtonDelay > 0f)
+//             yield return new WaitForSeconds(treasureHuntTakeButtonDelay);
+//
+//         if (!collected)
+//             SetButtonInteractable(takeButton, takeButtonPortrait, true);
+//
+//         yield return new WaitUntil(() => collected || countTween == null || !countTween.IsActive());
+//
+//         if (youWinTreasureHuntText != null)
+//             SpriteNumberFormatter.ApplyFixed(youWinTreasureHuntText, winAmount, decimals, grouping: false);
+//
+//         yield return new WaitUntil(() => collected || (takeButton == null && takeButtonPortrait == null));
+//
+//         if (takeButton != null) takeButton.onClick.RemoveListener(OnTakeClicked);
+//         if (takeButtonPortrait != null) takeButtonPortrait.onClick.RemoveListener(OnTakeClicked);
+//         SetButtonInteractable(takeButton, takeButtonPortrait, false);
+//         SetButtonActive(takeButton, takeButtonPortrait, false);
+//
+//         RestoreSpinButtonAfterTreasureHuntPopup();
+//
+//         if (spine != null && spine.IsValid)
+//         {
+//             spine.AnimationState?.SetAnimation(0, "End", false);
+//         }
+//
+//         if (youWinTreasureHuntText != null)
+//         {
+//             youWinTreasureHuntText.transform.DOKill();
+//             youWinTreasureHuntText.transform.DOScale(Vector3.zero, 0.12f).SetEase(Ease.InBack);
+//         }
+//
+//         yield return new WaitForSeconds(0.12f);
+//
+//         ResetSpine(spine);
+//
+//         AudioManager.Instance?.PlayPopupClose();
+//         AudioManager.Instance?.StopWin();
+//         TryCreditWin();
+//
+//         if (youWinTreasureHuntText != null)
+//         {
+//             youWinTreasureHuntText.transform.DOKill();
+//             youWinTreasureHuntText.transform.localScale = Vector3.one;
+//             SpriteNumberFormatter.Clear(youWinTreasureHuntText);
+//         }
+//
+//         youWinTreasureHuntPopup.SetActive(false);
+//         if (group != null) { group.alpha = 0f; group.blocksRaycasts = false; group.interactable = false; }
+//
+//         RestoreSpinButtonAfterTreasureHuntPopup();
+//     }
+//
+//     private void RestoreSpinButtonAfterTreasureHuntPopup()
+//     {
+//         if (gameManager == null || !gameManager.IsSpinning())
+//         {
+//             SetButtonActive(spinButton, spinButtonPortrait, true);
+//             SetButtonInteractable(spinButton, spinButtonPortrait, gameManager == null || !gameManager.isInFreeSpins);
+//         }
+//     }
+//
+//     private void ResetSpine(SkeletonGraphic spine)
+//     {
+//         if (spine == null) return;
+//         if (!spine.IsValid) spine.Initialize(true);
+//         spine.freeze = false;
+//         spine.timeScale = 1f;
+//         spine.AnimationState?.ClearTracks();
+//         spine.Skeleton?.SetToSetupPose();
+//         spine.Update(0f);
+//     }
+//
+//     private void CreditTreasureHuntWin(double amount)
+//     {
+//         // server already applied the bonus win to player.balance in bonusResult, so just refresh the display text
+//         UpdateBalanceDisplay(force: gameManager == null || !gameManager.isInFreeSpins);
+//     }
 
     #endregion
 

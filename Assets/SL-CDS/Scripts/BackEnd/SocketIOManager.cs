@@ -367,13 +367,13 @@ public class SocketIOManager : MonoBehaviour
 
         Debug.Log($"[SocketIO] Result received: {jsonData}");
 
-        bool isBonusId = jsonData.IndexOf("\"bonusResult\"", StringComparison.OrdinalIgnoreCase) >= 0;
-
-        if (isBonusId || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive))
-        {
-            OnBonusResultReceived(jsonData);
-            return;
-        }
+        // bool isBonusId = jsonData.IndexOf("\"bonusResult\"", StringComparison.OrdinalIgnoreCase) >= 0;
+        //
+        // if (isBonusId || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive))
+        // {
+        //     OnBonusResultReceived(jsonData);
+        //     return;
+        // }
 
         try
         {
@@ -413,36 +413,36 @@ public class SocketIOManager : MonoBehaviour
 
     // Handles the server response to a 'BONUS' dice roll request during a Treasure Hunt feature
     // Updates the player balance and forwards the result to GameManager
-    private void OnBonusResultReceived(string jsonData)
-    {
-        Debug.Log($"[SocketIO] Bonus result received: {jsonData}");
-
-        try
-        {
-            var bonusResult = JsonConvert.DeserializeObject<BonusResultData>(jsonData);
-
-            if (bonusResult == null || !bonusResult.success || bonusResult.payload == null)
-            {
-                Debug.LogError("[SocketIO] Bonus result failed or was null");
-                return;
-            }
-
-            if (bonusResult.payload.treasureHunt != null)
-            {
-                bonusResult.payload = bonusResult.payload.treasureHunt;
-            }
-
-            // Update balance from server
-            if (bonusResult.player?.balance != null && gameManager?.playerData != null && InitDataConverter.IsValidBalance(bonusResult.player.balance.Value))
-                gameManager.playerData.balance = bonusResult.player.balance.Value;
-
-            gameManager.OnBonusResultReceived(bonusResult);
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[SocketIO] Bonus result parse failed: {e.Message}");
-        }
-    }
+    // private void OnBonusResultReceived(string jsonData)
+    // {
+    //     Debug.Log($"[SocketIO] Bonus result received: {jsonData}");
+    //
+    //     try
+    //     {
+    //         var bonusResult = JsonConvert.DeserializeObject<BonusResultData>(jsonData);
+    //
+    //         if (bonusResult == null || !bonusResult.success || bonusResult.payload == null)
+    //         {
+    //             Debug.LogError("[SocketIO] Bonus result failed or was null");
+    //             return;
+    //         }
+    //
+    //         if (bonusResult.payload.treasureHunt != null)
+    //         {
+    //             bonusResult.payload = bonusResult.payload.treasureHunt;
+    //         }
+    //
+    //         // Update balance from server
+    //         if (bonusResult.player?.balance != null && gameManager?.playerData != null && InitDataConverter.IsValidBalance(bonusResult.player.balance.Value))
+    //             gameManager.playerData.balance = bonusResult.player.balance.Value;
+    //
+    //         gameManager.OnBonusResultReceived(bonusResult);
+    //     }
+    //     catch (Exception e)
+    //     {
+    //         Debug.LogError($"[SocketIO] Bonus result parse failed: {e.Message}");
+    //     }
+    // }
 
     private void OnAnotherDevice(string data)
     {
@@ -679,24 +679,24 @@ public class SocketIOManager : MonoBehaviour
 
     // Sends a BONUS request to the server to roll the dice during an active Treasure Hunt feature
     // only be called while a bonus round is active
-    internal void SendBonusRequest(int betIndex)
-    {
-        Debug.Log($"[SocketIO] Bonus request: betIndex={betIndex}");
-
-        if (gameSocket == null || !isConnected)
-        {
-            Debug.LogError("[SocketIO] Cannot send bonus request: socket is disconnected or null");
-            return;
-        }
-
-        var request = new BonusRequest
-        {
-            payload = new BonusPayload { betIndex = betIndex }
-        };
-
-        string bonusJson = JsonConvert.SerializeObject(request);
-        gameSocket.Emit("request", bonusJson);
-    }
+    // internal void SendBonusRequest(int betIndex)
+    // {
+    //     Debug.Log($"[SocketIO] Bonus request: betIndex={betIndex}");
+    //
+    //     if (gameSocket == null || !isConnected)
+    //     {
+    //         Debug.LogError("[SocketIO] Cannot send bonus request: socket is disconnected or null");
+    //         return;
+    //     }
+    //
+    //     var request = new BonusRequest
+    //     {
+    //         payload = new BonusPayload { betIndex = betIndex }
+    //     };
+    //
+    //     string bonusJson = JsonConvert.SerializeObject(request);
+    //     gameSocket.Emit("request", bonusJson);
+    // }
 
     #endregion
 

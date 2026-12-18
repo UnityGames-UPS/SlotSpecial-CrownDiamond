@@ -1179,9 +1179,9 @@ public static class InitDataConverter
       // against its cached snapshot to decide which meter each coin moved.
       meters = payload?.meters,
       jackpotWins = payload?.jackpotWin,
-      treasureHuntData = payload?.treasureHunt ?? serverResponse.treasureHunt,
-      treasureHuntActive = (payload != null && (payload.treasureHuntActive || payload.bonusTriggered || payload.isBonusTriggered))
-          || (serverResponse.treasureHunt != null && serverResponse.treasureHunt.triggered),
+      // treasureHuntData = payload?.treasureHunt ?? serverResponse.treasureHunt,
+      // treasureHuntActive = (payload != null && (payload.treasureHuntActive || payload.bonusTriggered || payload.isBonusTriggered))
+      //     || (serverResponse.treasureHunt != null && serverResponse.treasureHunt.triggered),
       triggeredFeatures = payload?.triggeredFeatures,
       activeFeature = payload?.activeFeature,
       yellowFSCollections = payload?.yellowFSCollections,

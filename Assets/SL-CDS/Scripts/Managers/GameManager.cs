@@ -52,14 +52,14 @@ public class GameManager : MonoBehaviour
   /// </summary>
   private FreeSpinRound pendingRound;
   private int pendingRetriggerSpins;
-  private bool pendingTreasureHunt;
-  private TreasureHuntData pendingHuntData;
-  public bool HasPendingTreasureHunt => pendingTreasureHunt;
+  // private bool pendingTreasureHunt;
+  // private TreasureHuntData pendingHuntData;
+  // public bool HasPendingTreasureHunt => pendingTreasureHunt;
   private int previousHoldLockCount;
   private int previousHoldRespinsRemaining;
 
-  private BonusResultData _pendingBonusResult;
-  internal bool HasPendingBonusResult => _pendingBonusResult != null;
+  // private BonusResultData _pendingBonusResult;
+  // internal bool HasPendingBonusResult => _pendingBonusResult != null;
 
 
   internal bool isInitialized;
@@ -111,9 +111,9 @@ public class GameManager : MonoBehaviour
     currentRound = null;
     pendingRound = null;
     pendingRetriggerSpins = 0;
-    pendingTreasureHunt = false;
-    pendingHuntData = null;
-    _pendingBonusResult = null;
+    // pendingTreasureHunt = false;
+    // pendingHuntData = null;
+    // _pendingBonusResult = null;
     currentState = GameState.Idle;
     isAutoPlaying = false;
     autoPlayTotalRounds = autoPlayRemainingRounds = 0;
@@ -135,8 +135,8 @@ public class GameManager : MonoBehaviour
     isInitialized = true;
     uiManager?.OnGameInitialized();
 
-    if (bonusManager == null)
-      bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
+    // if (bonusManager == null)
+    //   bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
 
     int fsRemaining = gameConfig?.features?.freeSpinsRemaining ?? 0;
     if (fsRemaining > 0)
@@ -232,7 +232,7 @@ public class GameManager : MonoBehaviour
   internal void RequestSpin()
   {
     if (waitingForFreeSpinStart) return;
-    if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
+//     if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
 
     if (currentState != GameState.Idle) return;
     if (socketManager == null || !socketManager.isConnected || playerData == null) return;
@@ -479,7 +479,8 @@ public class GameManager : MonoBehaviour
     // The unlock is in ProcessSpecialFeaturesAfterWin rather than here, so it happens exactly
     // once whether or not a popup actually appears — a win with no popup would otherwise
     // stay locked forever.
-    if ((lastResult != null && lastResult.winAmount > 0) || pendingTreasureHunt)
+//     if ((lastResult != null && lastResult.winAmount > 0) || pendingTreasureHunt)
+    if (lastResult != null && lastResult.winAmount > 0)
       uiManager.DisableControlsDuringWinAnimation();
 
     currentState = GameState.Idle;
@@ -524,66 +525,66 @@ public class GameManager : MonoBehaviour
     // spin. Every path through the presentation passes here, popup or not. Redundant after
     // OnWinPopupClosed, which has already done it — and harmless, because the method is
     // idempotent and no-ops while any special win is still flagged.
-    if (!pendingTreasureHunt)
-      uiManager.EnableControlsAfterWinAnimation();
+//     if (!pendingTreasureHunt)
+    uiManager.EnableControlsAfterWinAnimation();
 
-    if (pendingTreasureHunt)
-    {
-      var huntData = pendingHuntData;
-      pendingTreasureHunt = false;
-      pendingHuntData = null;
-
-      if (lastResult != null)
-      {
-        lastResult = null;
-      }
-
-      if (isAutoPlaying)
-      {
-        StopAutoPlay();
-      }
-
-      Debug.Log("Starting Treasure Hunt feature");
-
-      if (bonusManager == null)
-      {
-        bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
-      }
-
-      if (bonusManager != null)
-      {
-        if (!bonusManager.gameObject.activeInHierarchy)
-          bonusManager.gameObject.SetActive(true);
-
-        yield return StartCoroutine(bonusManager.PlayTreasureHuntRound(huntData));
-      }
-      else
-      {
-        Debug.LogError("BonusManager reference is not set");
-      }
-
-      uiManager.EnableControlsAfterWinAnimation();
-
-      if (!IsSpinning())
-      {
-        currentState = GameState.Idle;
-        uiManager.OnSpinCompleted(null);
-      }
-      uiManager.UpdateBalanceDisplay(force: !isInFreeSpins);
-
-      if (isInFreeSpins)
-      {
-        if (lastResult != null)
-          ResumeAfterSpecialFeature();
-        else if (freeSpinsRemaining > 0 && socketManager != null && socketManager.isConnected)
-          StartCoroutine(DelayBeforeNextFreeSpin());
-        else if (freeSpinsRemaining <= 0)
-          EndFreeSpins();
-        yield break;
-      }
-
-      yield break;
-    }
+//     if (pendingTreasureHunt)
+//     {
+//       var huntData = pendingHuntData;
+//       pendingTreasureHunt = false;
+//       pendingHuntData = null;
+//
+//       if (lastResult != null)
+//       {
+//         lastResult = null;
+//       }
+//
+//       if (isAutoPlaying)
+//       {
+//         StopAutoPlay();
+//       }
+//
+//       Debug.Log("Starting Treasure Hunt feature");
+//
+//       if (bonusManager == null)
+//       {
+//         bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
+//       }
+//
+//       if (bonusManager != null)
+//       {
+//         if (!bonusManager.gameObject.activeInHierarchy)
+//           bonusManager.gameObject.SetActive(true);
+//
+//         yield return StartCoroutine(bonusManager.PlayTreasureHuntRound(huntData));
+//       }
+//       else
+//       {
+//         Debug.LogError("BonusManager reference is not set");
+//       }
+//
+//       uiManager.EnableControlsAfterWinAnimation();
+//
+//       if (!IsSpinning())
+//       {
+//         currentState = GameState.Idle;
+//         uiManager.OnSpinCompleted(null);
+//       }
+//       uiManager.UpdateBalanceDisplay(force: !isInFreeSpins);
+//
+//       if (isInFreeSpins)
+//       {
+//         if (lastResult != null)
+//           ResumeAfterSpecialFeature();
+//         else if (freeSpinsRemaining > 0 && socketManager != null && socketManager.isConnected)
+//           StartCoroutine(DelayBeforeNextFreeSpin());
+//         else if (freeSpinsRemaining <= 0)
+//           EndFreeSpins();
+//         yield break;
+//       }
+//
+//       yield break;
+//     }
 
     // The free-spin trigger presentation lands here, after the coin flights and the whole win
     // presentation have played. It does NOT fall through to ResumeAfterSpecialFeature: the
@@ -659,10 +660,10 @@ public class GameManager : MonoBehaviour
     };
   }
 
-  internal void OnBonusResultReceived(BonusResultData result)
-  {
-    _pendingBonusResult = result;
-  }
+//   internal void OnBonusResultReceived(BonusResultData result)
+//   {
+//     _pendingBonusResult = result;
+//   }
 
   internal void ApplyServerBalanceSync(double balance)
   {
@@ -706,12 +707,12 @@ public class GameManager : MonoBehaviour
     return currentBalance;
   }
 
-  internal BonusResultData ConsumePendingBonusResult()
-  {
-    var r = _pendingBonusResult;
-    _pendingBonusResult = null;
-    return r;
-  }
+//   internal BonusResultData ConsumePendingBonusResult()
+//   {
+//     var r = _pendingBonusResult;
+//     _pendingBonusResult = null;
+//     return r;
+//   }
 
   internal void OnSpinResultReceived(SpinResult result)
   {
@@ -839,7 +840,7 @@ public class GameManager : MonoBehaviour
 
   internal void StartAutoPlay(int rounds)
   {
-    if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
+//     if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
     if (currentState != GameState.Idle) return;
 
     // Check balance BEFORE locking any UI — if insufficient, show popup and bail.
@@ -1079,89 +1080,89 @@ public class GameManager : MonoBehaviour
     return CountScatterSymbols(matrix) > 0;
   }
 
-  private void LatchTreasureHuntTrigger()
-  {
-    if (pendingTreasureHunt || lastResult == null) return;
-
-    int minTriggerCount = (gameConfig?.features?.freeGames != null && gameConfig.features.freeGames.minTrigger > 0)
-        ? gameConfig.features.freeGames.minTrigger
-        : 3;
-
-    int bonusCount = CountBonusSymbols(lastResult.resultMatrix);
-    Debug.Log($"Checking bonus symbols in resultMatrix- Count = {bonusCount}, Required = {minTriggerCount}");
-
-    bool isServerTriggered = lastResult.treasureHuntActive
-        || (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
-        || HasTreasureHunt(lastResult.triggeredFeatures)
-        || HasTreasureHunt(lastResult.activeFeature);
-
-    if (isServerTriggered)
-    {
-      Debug.Log($"[TreasureHunt] Feature Triggered! (Bonus symbols: {bonusCount}, Server triggered: {isServerTriggered})");
-      pendingTreasureHunt = true;
-
-      pendingHuntData = (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
-          ? lastResult.treasureHuntData
-          : new TreasureHuntData
-      {
-        triggered = true,
-        bonusCount = bonusCount,
-        markerPosition = 0
-      };
-    }
-  }
-  internal bool HasRequiredReelsForBonus(List<List<int>> matrix)
-  {
-    if (matrix == null) return false;
-    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
-    var requiredReels = new List<int> { 1, 2, 3 };
-
-    foreach (int colIndex in requiredReels)
-    {
-      if (colIndex < 0 || colIndex >= matrix.Count || matrix[colIndex] == null) return false;
-      bool hasBonus = false;
-      for (int row = 0; row < matrix[colIndex].Count; row++)
-      {
-        if (matrix[colIndex][row] == bonusId) { hasBonus = true; break; }
-      }
-      if (!hasBonus) return false;
-    }
-    return true;
-  }
-
-  internal int CountBonusSymbols(List<List<int>> matrix)
-  {
-    if (matrix == null) return 0;
-    int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
-    int count = 0;
-
-    foreach (var col in matrix)
-    {
-      if (col == null) continue;
-      foreach (int sym in col)
-      {
-        if (sym == bonusId) count++;
-      }
-    }
-
-    return count;
-  }
-
-  private static bool HasTreasureHunt(List<string> list)
-  {
-    if (list == null) return false;
-    for (int i = 0; i < list.Count; i++)
-    {
-      string f = list[i];
-      if (f != null &&
-          (f.IndexOf("treasure", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-           f.IndexOf("bonus", System.StringComparison.OrdinalIgnoreCase) >= 0))
-      {
-        return true;
-      }
-    }
-    return false;
-  }
+//   private void LatchTreasureHuntTrigger()
+//   {
+//     if (pendingTreasureHunt || lastResult == null) return;
+//
+//     int minTriggerCount = (gameConfig?.features?.freeGames != null && gameConfig.features.freeGames.minTrigger > 0)
+//         ? gameConfig.features.freeGames.minTrigger
+//         : 3;
+//
+//     int bonusCount = CountBonusSymbols(lastResult.resultMatrix);
+//     Debug.Log($"Checking bonus symbols in resultMatrix- Count = {bonusCount}, Required = {minTriggerCount}");
+//
+//     bool isServerTriggered = lastResult.treasureHuntActive
+//         || (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
+//         || HasTreasureHunt(lastResult.triggeredFeatures)
+//         || HasTreasureHunt(lastResult.activeFeature);
+//
+//     if (isServerTriggered)
+//     {
+//       Debug.Log($"[TreasureHunt] Feature Triggered! (Bonus symbols: {bonusCount}, Server triggered: {isServerTriggered})");
+//       pendingTreasureHunt = true;
+//
+//       pendingHuntData = (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
+//           ? lastResult.treasureHuntData
+//           : new TreasureHuntData
+//       {
+//         triggered = true,
+//         bonusCount = bonusCount,
+//         markerPosition = 0
+//       };
+//     }
+//   }
+//   internal bool HasRequiredReelsForBonus(List<List<int>> matrix)
+//   {
+//     if (matrix == null) return false;
+//     int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
+//     var requiredReels = new List<int> { 1, 2, 3 };
+//
+//     foreach (int colIndex in requiredReels)
+//     {
+//       if (colIndex < 0 || colIndex >= matrix.Count || matrix[colIndex] == null) return false;
+//       bool hasBonus = false;
+//       for (int row = 0; row < matrix[colIndex].Count; row++)
+//       {
+//         if (matrix[colIndex][row] == bonusId) { hasBonus = true; break; }
+//       }
+//       if (!hasBonus) return false;
+//     }
+//     return true;
+//   }
+//
+//   internal int CountBonusSymbols(List<List<int>> matrix)
+//   {
+//     if (matrix == null) return 0;
+//     int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
+//     int count = 0;
+//
+//     foreach (var col in matrix)
+//     {
+//       if (col == null) continue;
+//       foreach (int sym in col)
+//       {
+//         if (sym == bonusId) count++;
+//       }
+//     }
+//
+//     return count;
+//   }
+//
+//   private static bool HasTreasureHunt(List<string> list)
+//   {
+//     if (list == null) return false;
+//     for (int i = 0; i < list.Count; i++)
+//     {
+//       string f = list[i];
+//       if (f != null &&
+//           (f.IndexOf("treasure", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+//            f.IndexOf("bonus", System.StringComparison.OrdinalIgnoreCase) >= 0))
+//       {
+//         return true;
+//       }
+//     }
+//     return false;
+//   }
 
 }
 #endregion

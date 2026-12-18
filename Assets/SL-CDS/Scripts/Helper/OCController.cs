@@ -85,7 +85,7 @@ public class OCController : MonoBehaviour
         KillActiveTweens();
 
         bool isMobilePortrait = (mode == OrientationChange.OrientationMode.MobilePortrait);
-        bool isBonusActive = BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive;
+        // bool isBonusActive = BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive;
 
         // 1. Toggle Landscape vs Portrait Panel Objects
         if (landscapePanelObject != null)
@@ -94,7 +94,8 @@ public class OCController : MonoBehaviour
         }
         if (portraitPanelObject != null)
         {
-            portraitPanelObject.SetActive(isMobilePortrait && !isBonusActive);
+            // portraitPanelObject.SetActive(isMobilePortrait && !isBonusActive);
+            portraitPanelObject.SetActive(isMobilePortrait);
         }
 
         // 2. Update Canvas Scaler Reference Resolution
