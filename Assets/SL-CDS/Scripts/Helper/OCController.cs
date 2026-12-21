@@ -32,11 +32,6 @@ public class OCController : MonoBehaviour
     [SerializeField] private Vector3 landscapeSlotPosition = Vector3.zero;
     [SerializeField] private Vector3 portraitSlotPosition = new Vector3(0f, -150f, 0f);
 
-    [Header("Motar Piggy Animation Settings")]
-    [SerializeField] private RectTransform motarPiggyObject;
-    [SerializeField] private float landscapeMotarPiggyY = -9f;
-    [SerializeField] private float portraitMotarPiggyY = -228.14f;
-
     [Header("Info Page & Guide Settings")]
     [SerializeField] private RectTransform infoPageScrollObject;
     [SerializeField] private RectTransform guideScrollObject;
@@ -85,7 +80,6 @@ public class OCController : MonoBehaviour
         KillActiveTweens();
 
         bool isMobilePortrait = (mode == OrientationChange.OrientationMode.MobilePortrait);
-        // bool isBonusActive = BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive;
 
         // 1. Toggle Landscape vs Portrait Panel Objects
         if (landscapePanelObject != null)
@@ -145,53 +139,6 @@ public class OCController : MonoBehaviour
                 slotObject.localPosition = targetPosition;
             }
         }
-
-        // 5. Update Motar Piggy Animation Y Position
-        if (motarPiggyObject != null)
-        {
-            float targetY = isMobilePortrait ? portraitMotarPiggyY : landscapeMotarPiggyY;
-            if (transitionDuration > 0)
-            {
-                Tween piggyTween = motarPiggyObject.DOAnchorPosY(targetY, transitionDuration).SetEase(Ease.OutCubic);
-                activeTweens.Add(piggyTween);
-            }
-            else
-            {
-                motarPiggyObject.anchoredPosition = new Vector2(motarPiggyObject.anchoredPosition.x, targetY);
-            }
-        }
-
-        // 6. Update Info Page Scroll Object Height (1080 for Landscape, 1920 for Mobile Portrait)
-        // if (infoPageScrollObject != null)
-        // {
-        //     float targetHeight = isMobilePortrait ? 1920f : 1080f;
-        //     Vector2 targetScrollSize = new Vector2(infoPageScrollObject.sizeDelta.x, targetHeight);
-        //     if (transitionDuration > 0)
-        //     {
-        //         Tween scrollTween = infoPageScrollObject.DOSizeDelta(targetScrollSize, transitionDuration).SetEase(Ease.OutCubic);
-        //         activeTweens.Add(scrollTween);
-        //     }
-        //     else
-        //     {
-        //         infoPageScrollObject.sizeDelta = targetScrollSize;
-        //     }
-        // }
-
-        // // 7. Update Guide Scroll Object Height (1080 for Landscape, 1920 for Mobile Portrait)
-        // if (guideScrollObject != null)
-        // {
-        //     float targetHeight = isMobilePortrait ? 1920f : 1080f;
-        //     Vector2 targetScrollSize = new Vector2(guideScrollObject.sizeDelta.x, targetHeight);
-        //     if (transitionDuration > 0)
-        //     {
-        //         Tween scrollTween = guideScrollObject.DOSizeDelta(targetScrollSize, transitionDuration).SetEase(Ease.OutCubic);
-        //         activeTweens.Add(scrollTween);
-        //     }
-        //     else
-        //     {
-        //         guideScrollObject.sizeDelta = targetScrollSize;
-        //     }
-        // }
     }
 
     private void KillActiveTweens()

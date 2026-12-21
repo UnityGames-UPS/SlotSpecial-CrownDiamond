@@ -10,7 +10,6 @@ public class GameManager : MonoBehaviour
   [SerializeField] private PopupManager popupManager;
   [SerializeField] private SlotView slotView;
   [SerializeField] private FreeSpinPresenter freeSpinPresenter;
-  [SerializeField] private BonusManager bonusManager;
 
   [Header("Spin Settings")]
   [SerializeField] private float normalSpinDuration = 3.5f;
@@ -48,18 +47,12 @@ public class GameManager : MonoBehaviour
   /// <summary>
   /// Set the moment a trigger arrives in the spin payload and consumed once the win
   /// presentation is done. Held rather than acted on immediately because the trigger
-  /// presentation must play AFTER the coin flights and the win lines, not instead of them.
+  /// presentation must play AFTER the win lines, not instead of them.
   /// </summary>
   private FreeSpinRound pendingRound;
   private int pendingRetriggerSpins;
-  // private bool pendingTreasureHunt;
-  // private TreasureHuntData pendingHuntData;
-  // public bool HasPendingTreasureHunt => pendingTreasureHunt;
   private int previousHoldLockCount;
   private int previousHoldRespinsRemaining;
-
-  // private BonusResultData _pendingBonusResult;
-  // internal bool HasPendingBonusResult => _pendingBonusResult != null;
 
 
   internal bool isInitialized;
@@ -111,9 +104,6 @@ public class GameManager : MonoBehaviour
     currentRound = null;
     pendingRound = null;
     pendingRetriggerSpins = 0;
-    // pendingTreasureHunt = false;
-    // pendingHuntData = null;
-    // _pendingBonusResult = null;
     currentState = GameState.Idle;
     isAutoPlaying = false;
     autoPlayTotalRounds = autoPlayRemainingRounds = 0;
@@ -123,20 +113,8 @@ public class GameManager : MonoBehaviour
     UpdateBetAmount();
     playerData.currentBetIndex = currentBetIndex;
 
-    // if (initialMatrix != null && slotView != null)
-    // {
-    //     slotView.SetInitialMatrix(initialMatrix);
-    // }
-
-    // Seed the pig / jackpot meters from the init payload's live state. Done after
-    // UpdateBetAmount, because the six jackpot payouts are multiplier x current bet.
-    // if (pigMeters != null && gameConfig.features != null) pigMeters.SeedFromInit(gameConfig.features);
-
     isInitialized = true;
     uiManager?.OnGameInitialized();
-
-    // if (bonusManager == null)
-    //   bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
 
     int fsRemaining = gameConfig?.features?.freeSpinsRemaining ?? 0;
     if (fsRemaining > 0)
@@ -232,7 +210,6 @@ public class GameManager : MonoBehaviour
   internal void RequestSpin()
   {
     if (waitingForFreeSpinStart) return;
-//     if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
 
     if (currentState != GameState.Idle) return;
     if (socketManager == null || !socketManager.isConnected || playerData == null) return;
@@ -324,13 +301,6 @@ public class GameManager : MonoBehaviour
       if (lastResult.replicaReelsTriggered)
         slotView.PlayReplicaReels(lastResult.replicaReelIndices, currentSpinSpeed != SpinSpeed.Normal);
 
-      // Coins are stamped in the same beat. Their child sits BELOW the locker, so a coin on
-      // a Mystery cell stays hidden until that locker opens; a coin on a plain cell is
-      // simply visible when the column parks. The meters are passed alongside because the
-      // client works out which coin moved which meter by diffing them.
-      //
-      // The round-ending free spin already carries the reset meters. Those are held on the
-      // round and applied when the congratulations popup opens, not at reel stop.
       bool endsRound = isInFreeSpins && currentRound != null &&
                        (lastResult.isRoundOver || lastResult.serverSpinsRemaining <= 0);
       LatchFreeSpinTrigger();
@@ -479,17 +449,10 @@ public class GameManager : MonoBehaviour
     // The unlock is in ProcessSpecialFeaturesAfterWin rather than here, so it happens exactly
     // once whether or not a popup actually appears — a win with no popup would otherwise
     // stay locked forever.
-//     if ((lastResult != null && lastResult.winAmount > 0) || pendingTreasureHunt)
     if (lastResult != null && lastResult.winAmount > 0)
       uiManager.DisableControlsDuringWinAnimation();
 
     currentState = GameState.Idle;
-
-    // The coin flights have already landed by now — SlotView runs them inside StopSpin, before
-    // this fires — so this is the moment the brief calls for: the triggering pigs light up and
-    // the others darken, and the win presentation then plays on top of that.
-    // if (pendingRound != null && pigMeters != null)
-    //   pigMeters.EnterTriggerState(pendingRound.contributors);
 
     bool deferWinsDuringHold = isInHoldAndRespin && (gameConfig?.features?.holdAndRespin?.evaluateWinsAtEnd ?? true);
 
@@ -525,68 +488,9 @@ public class GameManager : MonoBehaviour
     // spin. Every path through the presentation passes here, popup or not. Redundant after
     // OnWinPopupClosed, which has already done it — and harmless, because the method is
     // idempotent and no-ops while any special win is still flagged.
-//     if (!pendingTreasureHunt)
     uiManager.EnableControlsAfterWinAnimation();
 
-//     if (pendingTreasureHunt)
-//     {
-//       var huntData = pendingHuntData;
-//       pendingTreasureHunt = false;
-//       pendingHuntData = null;
-//
-//       if (lastResult != null)
-//       {
-//         lastResult = null;
-//       }
-//
-//       if (isAutoPlaying)
-//       {
-//         StopAutoPlay();
-//       }
-//
-//       Debug.Log("Starting Treasure Hunt feature");
-//
-//       if (bonusManager == null)
-//       {
-//         bonusManager = BonusManager.Instance ?? Object.FindFirstObjectByType<BonusManager>(FindObjectsInactive.Include);
-//       }
-//
-//       if (bonusManager != null)
-//       {
-//         if (!bonusManager.gameObject.activeInHierarchy)
-//           bonusManager.gameObject.SetActive(true);
-//
-//         yield return StartCoroutine(bonusManager.PlayTreasureHuntRound(huntData));
-//       }
-//       else
-//       {
-//         Debug.LogError("BonusManager reference is not set");
-//       }
-//
-//       uiManager.EnableControlsAfterWinAnimation();
-//
-//       if (!IsSpinning())
-//       {
-//         currentState = GameState.Idle;
-//         uiManager.OnSpinCompleted(null);
-//       }
-//       uiManager.UpdateBalanceDisplay(force: !isInFreeSpins);
-//
-//       if (isInFreeSpins)
-//       {
-//         if (lastResult != null)
-//           ResumeAfterSpecialFeature();
-//         else if (freeSpinsRemaining > 0 && socketManager != null && socketManager.isConnected)
-//           StartCoroutine(DelayBeforeNextFreeSpin());
-//         else if (freeSpinsRemaining <= 0)
-//           EndFreeSpins();
-//         yield break;
-//       }
-//
-//       yield break;
-//     }
-
-    // The free-spin trigger presentation lands here, after the coin flights and the whole win
+    // The free-spin trigger presentation lands here, after the whole win
     // presentation have played. It does NOT fall through to ResumeAfterSpecialFeature: the
     // presenter starts the first free spin itself, once the player has dismissed its popup.
     if (!isInHoldAndRespin && pendingRound != null)
@@ -660,10 +564,6 @@ public class GameManager : MonoBehaviour
     };
   }
 
-//   internal void OnBonusResultReceived(BonusResultData result)
-//   {
-//     _pendingBonusResult = result;
-//   }
 
   internal void ApplyServerBalanceSync(double balance)
   {
@@ -707,13 +607,6 @@ public class GameManager : MonoBehaviour
     return currentBalance;
   }
 
-//   internal BonusResultData ConsumePendingBonusResult()
-//   {
-//     var r = _pendingBonusResult;
-//     _pendingBonusResult = null;
-//     return r;
-//   }
-
   internal void OnSpinResultReceived(SpinResult result)
   {
     lastResult = result;
@@ -742,7 +635,7 @@ public class GameManager : MonoBehaviour
 
     // Extract server-authoritative values before nullifying lastResult. Only remaining and
     // isRoundOver are real — serverSpinsUsed and serverTotalRoundWin are not populated by the
-    // converter for Rich Piggies, so the round's totals come from currentRound instead.
+    // converter, so the round's totals come from currentRound instead.
     int serverSpinsRemaining = lastResult.serverSpinsRemaining;
     bool isRoundOver = lastResult.isRoundOver;
 
@@ -840,10 +733,8 @@ public class GameManager : MonoBehaviour
 
   internal void StartAutoPlay(int rounds)
   {
-//     if (pendingTreasureHunt || (BonusManager.Instance != null && BonusManager.Instance.IsBonusRoundActive)) return;
     if (currentState != GameState.Idle) return;
 
-    // Check balance BEFORE locking any UI — if insufficient, show popup and bail.
     double totalPay = GetTotalPay();
     if (playerData.balance < totalPay)
     {
@@ -895,7 +786,7 @@ public class GameManager : MonoBehaviour
   }
 
   // NOTE: autoplay is not resumed after a free-spin round. A trigger ends it outright (see
-  // StartFreeSpins), so the suspend/restore pair the CNY template had has been removed rather
+  // StartFreeSpins), so the old suspend/restore pair has been removed rather
   // than left in place describing behaviour that no longer happens.
 
   #endregion
@@ -921,7 +812,7 @@ public class GameManager : MonoBehaviour
 
     // A trigger ENDS autoplay outright rather than suspending it — the round takes the screen
     // over completely, and handing it back to an autoplay the player set up minutes ago is not
-    // what they would expect. The CNY template's suspend/restore pair has been removed
+    // what they would expect. The old suspend/restore pair has been removed
     // entirely rather than left inert.
     if (isAutoPlaying) StopAutoPlay();
 
@@ -1041,7 +932,6 @@ public class GameManager : MonoBehaviour
 
   internal double GetTotalPay()
   {
-    // double divisor = (gameConfig != null && gameConfig.creditDivisor > 0) ? gameConfig.creditDivisor : 25;
     double divisor = (gameConfig != null && gameConfig.creditDivisor > 0) ? gameConfig.creditDivisor : (gameConfig != null && gameConfig.paylineCount > 0 ? gameConfig.paylineCount : 20);
     return currentBetAmount * divisor;
   }
@@ -1079,90 +969,6 @@ public class GameManager : MonoBehaviour
   {
     return CountScatterSymbols(matrix) > 0;
   }
-
-//   private void LatchTreasureHuntTrigger()
-//   {
-//     if (pendingTreasureHunt || lastResult == null) return;
-//
-//     int minTriggerCount = (gameConfig?.features?.freeGames != null && gameConfig.features.freeGames.minTrigger > 0)
-//         ? gameConfig.features.freeGames.minTrigger
-//         : 3;
-//
-//     int bonusCount = CountBonusSymbols(lastResult.resultMatrix);
-//     Debug.Log($"Checking bonus symbols in resultMatrix- Count = {bonusCount}, Required = {minTriggerCount}");
-//
-//     bool isServerTriggered = lastResult.treasureHuntActive
-//         || (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
-//         || HasTreasureHunt(lastResult.triggeredFeatures)
-//         || HasTreasureHunt(lastResult.activeFeature);
-//
-//     if (isServerTriggered)
-//     {
-//       Debug.Log($"[TreasureHunt] Feature Triggered! (Bonus symbols: {bonusCount}, Server triggered: {isServerTriggered})");
-//       pendingTreasureHunt = true;
-//
-//       pendingHuntData = (lastResult.treasureHuntData != null && lastResult.treasureHuntData.triggered)
-//           ? lastResult.treasureHuntData
-//           : new TreasureHuntData
-//       {
-//         triggered = true,
-//         bonusCount = bonusCount,
-//         markerPosition = 0
-//       };
-//     }
-//   }
-//   internal bool HasRequiredReelsForBonus(List<List<int>> matrix)
-//   {
-//     if (matrix == null) return false;
-//     int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
-//     var requiredReels = new List<int> { 1, 2, 3 };
-//
-//     foreach (int colIndex in requiredReels)
-//     {
-//       if (colIndex < 0 || colIndex >= matrix.Count || matrix[colIndex] == null) return false;
-//       bool hasBonus = false;
-//       for (int row = 0; row < matrix[colIndex].Count; row++)
-//       {
-//         if (matrix[colIndex][row] == bonusId) { hasBonus = true; break; }
-//       }
-//       if (!hasBonus) return false;
-//     }
-//     return true;
-//   }
-//
-//   internal int CountBonusSymbols(List<List<int>> matrix)
-//   {
-//     if (matrix == null) return 0;
-//     int bonusId = (gameConfig != null && gameConfig.bonusSymbolId > 0) ? gameConfig.bonusSymbolId : 7;
-//     int count = 0;
-//
-//     foreach (var col in matrix)
-//     {
-//       if (col == null) continue;
-//       foreach (int sym in col)
-//       {
-//         if (sym == bonusId) count++;
-//       }
-//     }
-//
-//     return count;
-//   }
-//
-//   private static bool HasTreasureHunt(List<string> list)
-//   {
-//     if (list == null) return false;
-//     for (int i = 0; i < list.Count; i++)
-//     {
-//       string f = list[i];
-//       if (f != null &&
-//           (f.IndexOf("treasure", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-//            f.IndexOf("bonus", System.StringComparison.OrdinalIgnoreCase) >= 0))
-//       {
-//         return true;
-//       }
-//     }
-//     return false;
-//   }
 
 }
 #endregion

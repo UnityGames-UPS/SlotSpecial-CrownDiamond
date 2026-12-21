@@ -56,8 +56,8 @@ public class ServerGameData
   public List<double> bets;
 
   /// <summary>
-  /// Lines per spin — total stake is bet x this. Rich Piggies init does NOT send it, so the
-  /// default stands and matches the 25 fixed paylines.
+  /// Lines per spin — total stake is bet x this. Init may omit it, so the
+  /// default stands and matches the fixed paylines.
   /// </summary>
   // public double creditDivisor = 25;
   public double creditDivisor = 0;
@@ -89,7 +89,6 @@ public class ServerFeatures
   public bool treasureHuntActive;
 
   public int freeSpinsRemaining;
-  public ServerMeters meters;
 }
 
 /// <summary>
@@ -123,18 +122,6 @@ public class StringOrArrayConverter : JsonConverter
 
 
 
-
-
-
-/// <summary>The three persistent meters. Blue = free spins, red = wilds, yellow = jackpots.</summary>
-[Serializable]
-public class ServerMeters
-{
-  public int blue;
-  public int red;
-  public Dictionary<string, double> yellow;
-}
-
 [Serializable]
 public class ExtraSpinsData
 {
@@ -166,7 +153,7 @@ public class ServerSymbolInfo
   /// <summary>
   /// Payout keyed by match count: { "3": 20, "4": 125, "5": 200 }. The jackpot symbols
   /// (ids 15-20) carry a single "1" key instead, since they pay on one symbol.
-  /// Symbols with no payout at all (Wild, Mystery, the coins) send no key.
+  /// Symbols with no payout at all (e.g. Bonus, Mystery, blank) send no key.
   /// </summary>
   public Dictionary<string, double> payout;
   public List<double> multiplier;
@@ -192,7 +179,6 @@ public class ServerSpinResponse
   public ServerPlayerBalance player;
   public ServerPayload payload;
   public ServerScatter scatter;
-  public TreasureHuntData treasureHunt;
 }
 
 [Serializable]
@@ -206,39 +192,6 @@ public class BonusPosition
 {
   public int row;
   public int col;
-}
-
-[Serializable]
-public class TreasureHuntData
-{
-  public bool triggered;
-  [NonSerialized] public bool isReconnect;
-  public int bonusCount;
-  public int markerPosition;
-  public int diceRoll;
-  public int markerSteps;
-  public double winAmount;
-  public List<BonusPosition> positions;
-
-  public int dice;
-  public int previousPosition;
-  public int currentPosition;
-  public int finalPosition;
-  public int tileIndex;
-  public string tileType;
-  public string wheelPrize;
-  public int diceThrows;
-  public double coinWin;
-  public int chancesRemaining;
-  public int landsRemaining;
-  public double totalBonusWin;
-  public double currentWinning;
-  public bool isOver;
-  public bool speedBoostActive;
-  public int boostSteps;
-  public int boostedTileIndex;
-  public string boostedTileType;
-  public List<int> usedTileIndexes;
 }
 [Serializable]
 public class BonusRequest
@@ -259,33 +212,8 @@ public class BonusResultData
   public string id;
   public bool success;
   public ServerPlayerBalance player;
-  public BonusResultPayload payload;
 }
 
-[Serializable]
-public class BonusResultPayload
-{
-  public int dice;
-  public int previousPosition;
-  public int currentPosition;
-  public int finalPosition;
-  public int tileIndex;
-  public string tileType;
-  public string wheelPrize;
-  public int diceThrows;
-  public double coinWin;
-  public int chancesRemaining;
-  public int landsRemaining;
-  public double totalBonusWin;
-  public bool isOver;
-  public double currentWinning;
-  public bool speedBoostActive;
-  public int boostSteps;
-  public int boostedTileIndex;
-  public string boostedTileType;
-  public List<int> usedTileIndexes;
-  [NonSerialized, JsonProperty("treasureHunt")] public BonusResultPayload treasureHunt;
-}
 
 [Serializable]
 public class ServerPayload
@@ -301,18 +229,15 @@ public class ServerPayload
   /// <summary>Mystery tiles that opened this spin, as [row, col].</summary>
   public List<ServerMysteryReveal> mysteryReveals;
 
-  /// <summary>Coins stamped on top of a landed cell. Drives the coin flight beat.</summary>
-  public List<ServerCoinOverlay> coinOverlays;
-
   /// <summary>Populated only when a jackpot tier's meter filled and paid out.</summary>
   public List<ServerJackpotWin> jackpotWin;
 
-  /// <summary>e.g. ["bluePig"] on a trigger spin, ["jackpot_Grand"] on a jackpot award.</summary>
+  /// <summary>Feature identifiers triggered on this spin.</summary>
   public List<string> triggeredFeatures;
 
   /// <summary>
-  /// Features running while a free-spin round is live — "blue" / "yellow" / "red";
-  /// empty or null in the base game. Same shape as the init block's field.
+  /// Features running while a free-spin round is live; empty or null in the base game.
+  /// Same shape as the init block's field.
   /// </summary>
   [JsonConverter(typeof(StringOrArrayConverter))]
   public List<string> activeFeature;
@@ -320,16 +245,7 @@ public class ServerPayload
   public int? freespinCount;
   public bool isFreeSpinTriggered;
 
-  /// <summary>
-  /// Coins collected per jackpot tier during Yellow free spins, against the tier's space
-  /// count. Present only while activeFeature is "yellow". Parsed; not rendered yet.
-  /// </summary>
-  public Dictionary<string, int> yellowFSCollections;
-
-  /// <summary>Meter values AFTER this spin. The client diffs these to attribute coins.</summary>
-  public ServerMeters meters;
   public ServerScatter scatter;
-  public TreasureHuntData treasureHunt;
   public bool treasureHuntActive;
   public bool bonusTriggered;
   public bool isBonusTriggered;
@@ -350,51 +266,6 @@ public class ServerScatter
   public int spinsAwarded;
 }
 
-/// <summary>
-/// A coin stamped on a landed cell. Per BackendResponses.md section 4 these may arrive
-/// with or without a matching entry in <see cref="ServerPayload.mysteryReveals"/> — a coin
-/// on a Mystery cell stays hidden until that locker opens, one on a plain cell is visible
-/// as soon as the column parks.
-/// </summary>
-[Serializable]
-public class ServerCoinOverlay
-{
-  /// <summary>[row, col] of the cell the coin sits on.</summary>
-  public List<int> position;
-
-  /// <summary>"BlueCoin" / "YellowCoin" / "RedCoin".</summary>
-  public string coin;
-
-  /// <summary>Symbol id, 12-14. Authoritative; <see cref="coin"/> is the readable form.</summary>
-  public int coinId;
-
-  /// <summary>
-  /// What this coin DID: "added_to_meter" fed its meter, "triggered" fed the Free Spins
-  /// trigger instead. The distinction cannot be recovered from the meter diff — a triggering
-  /// coin moves no meter and looks identical to one the server rolled no award for — so
-  /// without this field the client has to fall back to guessing (see CoinPlanBuilder).
-  /// </summary>
-  public string action;
-
-  /// <summary>
-  /// Blue / Red only: the meter's ABSOLUTE value once this coin has landed. Note the
-  /// asymmetry with <see cref="jackpotMultiplierAdded"/>, which is a delta.
-  /// </summary>
-  public int? meterValueAfter;
-
-  /// <summary>
-  /// Yellow only: which jackpot tier this coin fed — "Mega", "Grand", "Major", "Maxi",
-  /// "Minor" or "Mini". CASE-SENSITIVE; it keys straight into the meters dictionary.
-  /// </summary>
-  public string addedToJackpot;
-
-  /// <summary>
-  /// Yellow only: how much was added to <see cref="addedToJackpot"/>. A DELTA, not the value
-  /// after — the client accumulates it onto the tier's current multiplier.
-  /// </summary>
-  public double? jackpotMultiplierAdded;
-}
-
 [Serializable]
 public class ServerJackpotWin
 {
@@ -407,9 +278,8 @@ public class ServerJackpotWin
 }
 
 /// <summary>
-/// One winning payline. <see cref="lineIndex"/> is a REAL index into
-/// GameConfig.paylines — unlike the CNY ways-wins path, which produced a synthetic
-/// incrementing id.
+/// One winning payline. <see cref="lineIndex"/> is a real index into
+/// GameConfig.paylines.
 /// </summary>
 [Serializable]
 public class ServerLineWin
@@ -486,7 +356,7 @@ public class GameConfig
   public int symbolCount = 0;
   public int wildSymbolId = -1;
   public int scatterSymbolId = -1;
-  public int bonusSymbolId = -1; // For Treasure Hunt Bonus
+  public int bonusSymbolId = -1; // For Bonus symbol
   public int mysterySymbolId = -1;
   public int blankSymbolId = -1;
 
@@ -502,7 +372,7 @@ public class GameConfig
   // Minimum symbols on adjacent reels from the leftmost reel for a line to pay.
   public int minMatchCount = 3;
 
-  public int betMultiplier = 1;      // CNY is cash-bet based, multiplier default is 1
+  public int betMultiplier = 1;      // Cash-bet based, multiplier default is 1
   public double creditDivisor = 25;  // Credit divisor sent in initData
   public int maxWinMultiplier = 10000;
   public int minWinMultiplier = 10;
@@ -510,9 +380,7 @@ public class GameConfig
   public ExtraSpinsData extraSpinsData; // Keep to avoid compilation error in UI
 
   /// <summary>
-  /// The raw init "features" block — pig meter configuration plus the live meter state.
-  /// Carried verbatim; the meters / jackpot / Mystery presentation that reads it is still
-  /// to be built.
+  /// The raw init "features" block — feature configuration plus live state.
   /// </summary>
   public ServerFeatures features;
   public LockConfig lockConfig;
@@ -578,14 +446,6 @@ public class SpinResult
   // client can cover them and play the reveal.
   public List<ServerMysteryReveal> mysteryReveals;
 
-  // Coins stamped on landed cells this spin, in server order. The order matters: the
-  // client attributes meter movement to coins by walking this list against the meter diff.
-  public List<ServerCoinOverlay> coinOverlays;
-
-  // Meter values AFTER this spin, server-authoritative. Diffed against the client's cached
-  // snapshot to work out which coin moved which meter and by how much.
-  public ServerMeters meters;
-
   public List<ServerJackpotWin> jackpotWins;
   public List<string> triggeredFeatures;
   public List<string> activeFeature;
@@ -596,7 +456,6 @@ public class SpinResult
   public FreeSpinData freeSpinData;
   public ScatterData scatterData;
   public OverlayScatterData overlayScatterData; // Keep for safety/UI compilation
-  public TreasureHuntData treasureHuntData;
   public bool treasureHuntActive;
   public Dictionary<string, int> stickyWilds;  // Keep for safety/UI compilation
 
@@ -1041,7 +900,7 @@ public static class InitDataConverter
   }
 
   /// <summary>
-  /// Rows: one past the highest row index any payline touches — 3 for Rich Piggies, whose
+  /// Rows: one past the highest row index any payline touches — 3 for Crown Diamonds, whose
   /// lines only ever name rows 0/1/2. Replaces the old
   /// "totalLines == 243 ? 3 : 1024 ? 4 : 3" guess, which returned 3 for a 25-line game
   /// only by falling through to its default branch.
@@ -1173,18 +1032,14 @@ public static class InitDataConverter
       // Carried verbatim — positions are [row, col] and index the SAME grid as resultMatrix,
       // which already contains the revealed symbol at each of them.
       mysteryReveals = payload?.mysteryReveals,
-      coinOverlays = payload?.coinOverlays,
 
-      // Meter state and feature signalling. meters is what the coin flight beat diffs
-      // against its cached snapshot to decide which meter each coin moved.
-      meters = payload?.meters,
+      // Feature signalling.
       jackpotWins = payload?.jackpotWin,
       // treasureHuntData = payload?.treasureHunt ?? serverResponse.treasureHunt,
       // treasureHuntActive = (payload != null && (payload.treasureHuntActive || payload.bonusTriggered || payload.isBonusTriggered))
       //     || (serverResponse.treasureHunt != null && serverResponse.treasureHunt.triggered),
       triggeredFeatures = payload?.triggeredFeatures,
       activeFeature = payload?.activeFeature,
-      yellowFSCollections = payload?.yellowFSCollections,
 
       playerData = new PlayerData
       {
@@ -1192,8 +1047,7 @@ public static class InitDataConverter
         currentBetIndex = 0
       },
 
-      // [CNY] Free-spin / scatter / feature payloads are re-authored once the piggy
-      // trigger lands. Rich Piggies signals a feature through payload.activeFeature.
+      // Free-spin / scatter / feature payloads are signalled through payload.activeFeature.
       // freeSpinData = null,
       // scatterData = null,
       // overlayScatterData = null,

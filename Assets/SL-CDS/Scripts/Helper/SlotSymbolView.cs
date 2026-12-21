@@ -12,7 +12,7 @@ using Spine.Unity;
 ///   SPRITE  — ids 3-10. The Icon child's Image shows the symbol. ImageAnimation sits on
 ///             that same Image, so a sprite-sequence animation plays in place rather than
 ///             cross-fading to a separate overlay object.
-///   SPINE   — ids 0-2 (BusinessPig / LadyPig / BeachPig). The Spine child's
+///   SPINE   — symbol ids with a Spine skeleton assigned. The Spine child's
 ///             SkeletonGraphic shows the skeleton, parked on NO animation (setup pose).
 ///
 /// Whichever mode is active, the other child's GameObject is switched off.
@@ -266,7 +266,7 @@ public class SlotSymbolView : MonoBehaviour
   /// <summary>
   /// Build the skeleton's current pose into its mesh once, then stop it updating.
   ///
-  /// A resting symbol MUST be frozen: several of the pig skeletons have rigged/physics
+  /// A resting symbol MUST be frozen: some skeletons may have rigged/physics
   /// bones that keep reacting to the transform, so an unfrozen symbol visibly wobbles
   /// while its column tweens past. <c>SkeletonGraphic.freeze</c> short-circuits Update,
   /// FixedUpdate and LateUpdate — and LateUpdate is what calls UpdateMesh — so the pose
@@ -500,7 +500,7 @@ public class SlotSymbolView : MonoBehaviour
       if (winLineText == null) return;
     }
 
-    // tint: true is required here and nowhere else in the meters — this label is FADED in and
+    // tint: true is required here — this label is FADED in and
     // out below, and DOFade only writes the text colour. An untinted sprite glyph carries its
     // own colour and would sit at full opacity through the whole fade.
     SpriteNumberFormatter.Apply(winLineText, amount, maxDecimals: 3, grouping: false, tint: true);

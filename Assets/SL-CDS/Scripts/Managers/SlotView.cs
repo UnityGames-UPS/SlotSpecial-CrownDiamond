@@ -8,7 +8,7 @@ using Spine.Unity;
 /// <summary>
 /// Reels + symbol presentation.
 ///
-/// REEL MODEL (reworked from the CNY template to the Rich Piggies / reference-game model):
+/// REEL MODEL:
 ///
 ///   Each column is one RectTransform ("Slot") holding a fixed strip of <see cref="SlotSymbolView"/>
 ///   cells. Spinning tweens that transform from <see cref="spinTopY"/> down to
@@ -35,8 +35,7 @@ public class SlotView : MonoBehaviour
   [SerializeField] private Sprite[] symbolSprites;
 
   [Tooltip("Spine skeleton for symbol ids rendered in Spine rather than as a sprite — " +
-           "index == symbol id, same as symbolSprites. Only ids 0/1/2 (BusinessPig, " +
-           "LadyPig, BeachPig) are populated; a null entry means 'this id is a sprite'.")]
+           "index == symbol id, same as symbolSprites. A null entry means 'this id is a sprite'.")]
   [SerializeField] private Spine.Unity.SkeletonDataAsset[] symbolSkeletons;
 
   [Header("Win Animations — one entry per animated symbol")]
@@ -186,8 +185,6 @@ public class SlotView : MonoBehaviour
   // that coin does to its meter when it lands. Populated the moment the result arrives,
   // drained when the flights finish.
   private readonly List<SlotSymbolView> activeCoinCells = new List<SlotSymbolView>();
-  // private readonly List<CoinPlan> activeCoinPlans = new List<CoinPlan>();
-  private ServerMeters pendingMeters;
 
   // Set for the round-ending free spin: its meters are already the server's post-round reset,
   // which FreeSpinPresenter applies when the congratulations popup opens. Coin landings still
@@ -198,19 +195,6 @@ public class SlotView : MonoBehaviour
   // the beat can stop them and destroy the instances instead of leaking them onto the layer.
   private readonly List<Coroutine> coinRoutines = new List<Coroutine>();
   private readonly List<GameObject> spawnedJackpotCoins = new List<GameObject>();
-
-  // Jackpot coins (coinOverlays ids 15-20) during Yellow free spins, in server order. Each is
-  // stamped on its cell with the result and flies straight to its jackpot panel to fill a
-  // hole. Drained after the pig coin flights.
-  private struct JackpotHit
-  {
-    internal int row;
-    internal int col;
-    internal string tier;
-    internal SlotSymbolView cell;   // null when the coin could not be stamped
-  }
-
-  private readonly List<JackpotHit> pendingJackpotHits = new List<JackpotHit>();
 
   private bool isSpinning;
 
@@ -225,8 +209,6 @@ public class SlotView : MonoBehaviour
           ? resultCells[0].cells.Count
           : (gameManager != null && gameManager.gameConfig != null ? gameManager.gameConfig.rowCount : 3);
   
-  [Header("Win Line Presentation")]
-  [SerializeField] private PayoutCalculation payCalculator;
   
   #region Initialization
 
@@ -340,23 +322,8 @@ public class SlotView : MonoBehaviour
       return;
     }
 
-    // if (winDarkenOverlay != null && winDarkenOverlay.transform.parent == winAnimationLayer.parent)
-    //   winDarkenOverlay.transform.SetAsLastSibling();
 
     winAnimationLayer.SetAsLastSibling();
-    if (lockOverlays != null)
-    {
-      foreach (var colOverlays in lockOverlays)
-      {
-        if (colOverlays?.overlays == null) continue;
-        foreach (var overlay in colOverlays.overlays)
-        {
-          Transform t = overlay != null ? overlay.transform : null;
-          while (t != null && t.parent != winAnimationLayer.parent) t = t.parent;
-          if (t != null) t.SetAsLastSibling();
-        }
-      }
-    }
   }
 
   private void BuildWinAnimLookup()
@@ -1549,7 +1516,20 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
 
     if (showPopup)
     {
-      // Popup shows over darkened grid WITHOUT showing all lines
+      if (allWinPositions.Count > 0)
+      {
+        if (winAnimationLayer != null)
+        {
+          winOverlayHeld = true;
+          SetWinOverlayActive(true);
+        }
+        Coroutine prePopupAnim = StartCoroutine(ShowAndPlayWin(allWinPositions));
+        yield return new WaitForSeconds(1f);
+        if (prePopupAnim != null) StopCoroutine(prePopupAnim);
+        LowerAllWinCells();
+        ReleaseWinOverlay();
+      }
+
       winPopup.Show(totalWinAmount, totalPay, () => popupDone = true);
       while (!popupDone)
         yield return null;
@@ -1571,7 +1551,7 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
 
     // Autoplay and free spins never see the per-line breakdown; the next spin follows.
     bool isAutoOrFree = gameManager != null && (gameManager.isAutoPlaying || gameManager.isInFreeSpins);
-    if (allWinPositions.Count > 0 && (playAllOnce || (isAutoOrFree && !showPopup)))
+    if (allWinPositions.Count > 0 && !showPopup && (playAllOnce || isAutoOrFree))
     {
       if (winAnimationLayer != null)
       {
@@ -1837,11 +1817,6 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     liftedWinCells.Clear();
   }
 
-  // internal void ShowNoWinOverlay()
-  // {
-  //   winOverlayHeld = true;
-  //   SetWinOverlayActive(true);
-  // }
 
   /// <summary>Drop the presentation's claim on the darkening panel and take it down.</summary>
   private void ReleaseWinOverlay()
@@ -1950,27 +1925,6 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
 
     while (HasActiveMysteryTweens()) yield return null;
   }
-
-  // internal IEnumerator PlayBonusTriggerAnimation()
-  // {
-  //   var wins = new List<(SlotSymbolView cell, int symbolId)>();
-  //   int bonusId = GetBonusSymbolId();
-  //   if (resultCells != null)
-  //   {
-  //     foreach (var col in resultCells)
-  //       foreach (var cell in col.cells)
-  //         if (cell != null && cell.SymbolId == bonusId)
-  //           wins.Add((cell, bonusId));
-  //   }
-  //
-  //   if (wins.Count == 0) yield break;
-  //
-  //   HoldOverlayForFeature();
-  //   ShowWinCells(wins);
-  //   AudioManager.Instance?.StopWin();
-  //   AudioManager.Instance?.PlayScatterTrigger();
-  //   yield return PlayWinPass(wins, loopSpine: true);
-  // }
 
   /// <summary>
   /// Stop the win presentation and return every cell to rest, then claim the panel for the
@@ -2176,32 +2130,6 @@ private IEnumerator PlayWinPresentation(List<WinLine> winLines, System.Action on
     ClearStickyWilds();
     SetHoldLocks(null);
   }
-  // private void DrawAllWinLines(List<WinLine> winLines)
-  // {
-  //     if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
-  //     payCalculator.ResetLines();
-  //
-  //     foreach (var winLine in winLines)
-  //     {
-  //         if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
-  //         {
-  //             List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
-  //             payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
-  //         }
-  //     }
-  // }
-  //
-  // private void DrawSingleWinLine(WinLine winLine)
-  // {
-  //     if (payCalculator == null || gameManager?.gameConfig?.paylines == null) return;
-  //     payCalculator.ResetLines();
-  //
-  //     if (winLine.lineId >= 0 && winLine.lineId < gameManager.gameConfig.paylines.Count)
-  //     {
-  //         List<int> rowIndices = gameManager.gameConfig.paylines[winLine.lineId];
-  //         payCalculator.GeneratePayoutLinesBackend(rowIndices, rowIndices.Count);
-  //     }
-  // }
 
   #endregion
 }
@@ -2226,7 +2154,7 @@ internal class SymbolWinAnim
   [Tooltip("Server symbol id this animation belongs to.")]
   [SerializeField] internal int symbolId;
 
-  [Tooltip("Tick for symbols animated in Spine (the three piggies) instead of a sprite sequence.")]
+  [Tooltip("Tick for symbols animated in Spine instead of a sprite sequence.")]
   [SerializeField] internal bool useSpine;
 
   [Header("Sprite sequence (useSpine off)")]

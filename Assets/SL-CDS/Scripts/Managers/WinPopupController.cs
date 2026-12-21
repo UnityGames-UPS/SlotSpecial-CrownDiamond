@@ -120,7 +120,7 @@ internal class WinPopupController : MonoBehaviour
   [Header("References")]
   [Tooltip("Full-screen transparent button above all other UI. Only interactable while the " +
            "popup is up; pressing it skips the remaining hold.")]
-  [SerializeField] private Button skipButton;
+  private Button skipButton;
 
   [SerializeField] private UIManager uiManager;
 
@@ -354,7 +354,7 @@ internal class WinPopupController : MonoBehaviour
     fadeTween?.Kill();
     fadeTween = null;
 
-    // ResetPresentation stops the active tier's fountains and pulse — nothing extra to do
+    // ResetPresentation stops the active tier's pulse — nothing extra to do
     // here beyond passing instant, which is what turns the fades into cuts.
     ResetPresentation(instant: true, restoreControls: false);
   }
