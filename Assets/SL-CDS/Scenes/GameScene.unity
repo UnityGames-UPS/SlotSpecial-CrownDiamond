@@ -35700,7 +35700,7 @@ MonoBehaviour:
   - {fileID: 1737149069}
   - {fileID: 1074093670}
   enablePingDebug: 0
-  focusTimeoutEnabled: 0
+  focusTimeoutEnabled: 1
 --- !u!4 &1236468291
 Transform:
   m_ObjectHideFlags: 0
